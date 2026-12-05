@@ -15,6 +15,22 @@ establish hardware completion or validation.
   [Gerber design preview](https://github.com/santi-bnt/C.U.T.Y/blob/main/hardware/electronics/kicad/cuty_carrier/fab/preview/cuty_carrier_top.png).
   It is not evidence of fabrication, assembly, or electrical validation.
 
+### TUKI V2N + V4 R1
+
+- `tuki-v2n-v4-r1.webp`: unchanged three-quarter digital-twin render from
+  [the active assembly hero image](https://github.com/santi-bnt/T.U.K.I./blob/main/web/public/images/tuki-v2n-v4-r1-technology-hero-3q.webp),
+  273 × 749 pixels.
+- `tuki-v2n-v4-r1-exterior.png`: unchanged viewer capture from
+  [the original exterior image](https://github.com/santi-bnt/T.U.K.I./blob/main/web/public/images/tuki-v4-r1-exterior.png),
+  959 × 590 pixels.
+
+Both show the project's V2N + V4 R1 visual assembly. They are authentic project
+render/viewer assets, not generated substitutes or physical prototype photos.
+Model provenance and historical credits remain in the source project's
+[asset record](https://github.com/santi-bnt/T.U.K.I./blob/main/docs/ASSET_LICENSES.md).
+No model geometry, manufacturing files, Three.js runtime, or MediaPipe runtime
+is copied into this portfolio.
+
 ### FPGA reference
 
 - `de10-lite-reference.jpg`: unchanged

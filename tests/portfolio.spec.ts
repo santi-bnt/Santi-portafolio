@@ -13,7 +13,7 @@ for (const width of [375, 768, 1440]) {
       expect(response?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Santiago");
       await expect(page.getByRole("navigation")).toBeVisible();
-      await expect(page.locator(".featured-project")).toHaveCount(4);
+      await expect(page.locator(".featured-project")).toHaveCount(projects.filter(project => project.featured).length);
       for (const img of await page.locator("img").all()) {
         await img.scrollIntoViewIfNeeded();
         await expect.poll(() => img.evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
@@ -45,8 +45,49 @@ test("filters show the correct area and can be reset", async ({ page }) => {
   await expect(page.locator(".small-project")).toHaveCount(1);
   await expect(page.locator("#project-results")).not.toContainText("Internship Radar");
   await page.getByRole("button", { name: /^All/ }).click();
-  await expect(page.locator(".featured-project")).toHaveCount(4);
+  await expect(page.locator(".featured-project")).toHaveCount(projects.filter(project => project.featured).length);
   await expect(page.locator(".small-project")).toHaveCount(4);
+});
+
+test("TUKI uses the existing featured card, authentic imagery, filters and detail route", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+  for (const width of [375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/");
+    const card = page.locator(".featured-project").filter({ has: page.getByRole("heading", { name: "TUKI", exact: true }) });
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.getByRole("link", { name: "View Source" })).toHaveAttribute("href", "https://github.com/santi-bnt/T.U.K.I.");
+    await expect(card.getByRole("link", { name: "Live Demo" })).toHaveAttribute("href", "https://tuki-arm.vercel.app/");
+    await expect.poll(() => card.locator("img").evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
+    await expect(card.locator("figcaption")).toContainText("V2N + V4 R1");
+    await expect(card).not.toContainText(/PID|closed.loop|angular feedback|physical validation|experimental|pending/i);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await card.screenshot({ path: `test-results/tuki-card-${width}.png` });
+    for (const filter of ["Robotics", "Embedded"]) {
+      await page.getByRole("button", { name: filter, exact: true }).click();
+      await expect(card).toBeVisible();
+    }
+    await page.getByRole("button", { name: "Software", exact: true }).click();
+    await expect(card).toHaveCount(0);
+    await page.getByRole("button", { name: /^All/ }).click();
+    await card.getByRole("link", { name: "Explore project" }).click();
+    await expect(page).toHaveURL(/\/projects\/tuki$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("TUKI.");
+    await expect(page.getByRole("link", { name: "Live Demo" })).toHaveAttribute("href", "https://tuki-arm.vercel.app/");
+    await expect(page.locator(".detail-image")).toHaveCount(2);
+    await expect(page.locator(".detail-image").first().locator("img")).toHaveAttribute("src", /tuki-v2n-v4-r1/);
+    await expect(page.locator("#status").locator("..")).toContainText("browser runs simulation separately from the firmware");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    for (const img of await page.locator(".detail-image img").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: `test-results/tuki-detail-${width}.png`, fullPage: true });
+  }
+  expect(errors).toEqual([]);
 });
 
 test("satzivo stays linked to its live app and verified project detail", async ({ page }) => {

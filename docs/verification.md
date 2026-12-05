@@ -17,7 +17,7 @@ Build before the browser suite. Playwright starts a production server on port
 
 ## Browser coverage
 
-The suite currently contains 22 tests covering:
+The suite currently contains 23 tests covering:
 
 - Home page at 375, 768, and 1440 pixels, in light and dark modes
 - Project routes, source links, image loading, and horizontal overflow
@@ -28,6 +28,8 @@ The suite currently contains 22 tests covering:
 - MATT's conceptual SVG scan and its reduced-motion fallback
 - Image captions, reference material, and project-status boundaries
 - satzivo's Software filter, public application/source links, and detail route
+- TUKI's featured card, authentic V2N + V4 R1 images, Robotics/Embedded filters,
+  source/demo links, and detail route at 375, 768, and 1440 pixels
 
 Screenshots and traces are stored in ignored `test-results/`.
 
