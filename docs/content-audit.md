@@ -36,6 +36,33 @@ STM32F401 is the documented target. UART motion integration and motion firmware
 are planned. PCB design artifacts do not establish fabrication or electrical
 validation. Mechanical design renders do not establish a finished robot.
 
+## TUKI
+
+Sources: [README](https://github.com/santi-bnt/T.U.K.I./blob/main/README.md),
+[filter/control documentation](https://github.com/santi-bnt/T.U.K.I./blob/main/docs/CONTROL_AND_FILTERS.md),
+[hand processing](https://github.com/santi-bnt/T.U.K.I./blob/main/web/src/lib/hand-tracking.ts),
+[Signal Lab](https://github.com/santi-bnt/T.U.K.I./blob/main/web/src/components/filter-playground.tsx),
+[firmware overview](https://github.com/santi-bnt/T.U.K.I./blob/main/firmware/README.md),
+[servo control](https://github.com/santi-bnt/T.U.K.I./blob/main/firmware/kl25z/src/servo_control.c),
+and [watchdog/main loop](https://github.com/santi-bnt/T.U.K.I./blob/main/firmware/kl25z/src/main.c).
+
+The browser implements five independent finger controls, gestures, playback,
+MediaPipe inference, per-finger visual calibration, adaptive One Euro filtering,
+and Signal Lab using the same processor. Next.js, React Three Fiber, and Three.js
+are source-project dependencies, not new portfolio dependencies.
+
+The firmware sources provide an ESP32 UART bridge and FRDM-KL25Z C application
+with PWM targets, ramps, timeout handling, watchdog refresh, STOP and DISARM.
+The portfolio does not attribute PID, closed-loop finger control, measured angular
+feedback, or undocumented performance to TUKI. The browser and embedded firmware
+are separate paths in the architecture. A brief prototype-scope note appears
+only on the technical detail page; the card summarizes implemented technical work.
+
+The V2N + V4 R1 render and viewer capture are unchanged repository images; see
+[image provenance](../public/images/README.md). Reviewing source is not a firmware
+build or physical test, and earlier release notes are not substituted for the
+current README and control implementation.
+
 ## SkiliAir
 
 Sources: [README](https://github.com/santi-bnt/raspberrypi-air-quality-monitor/blob/main/README.md),
