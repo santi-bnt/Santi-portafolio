@@ -8,12 +8,21 @@ establish hardware completion or validation.
 
 ### C.U.T.Y.
 
-- `cuty-assembly.jpg`: unchanged enclosure/assembly design render from
-  [the C.U.T.Y. repository](https://github.com/santi-bnt/C.U.T.Y/blob/main/web/public/assembly/poster.jpg).
-  It is not a prototype photograph.
-- `cuty-carrier-top.png`: unchanged
-  [Gerber design preview](https://github.com/santi-bnt/C.U.T.Y/blob/main/hardware/electronics/kicad/cuty_carrier/fab/preview/cuty_carrier_top.png).
-  It is not evidence of fabrication, assembly, or electrical validation.
+- `cuty-real.png`: unchanged repository photograph of the assembled robot
+  ([source](https://github.com/santi-bnt/C.U.T.Y/blob/main/web/public/assembly/cuty-real.png)).
+- `cuty-v17-front-render.png` and `cuty-v17-xray-render.png`: unchanged current CAD
+  renders of the enclosure ([front](https://github.com/santi-bnt/C.U.T.Y/blob/main/hardware/cad/carcasa_v17_fija/renders/frente_34.png),
+  [X-ray](https://github.com/santi-bnt/C.U.T.Y/blob/main/hardware/cad/carcasa_v17_fija/renders/rayos_x.png)); these are design images, not photographs.
+- `cuty-pcb-bringup.jpg`: unchanged annotated photograph from the repository's
+  electrical continuity guide ([source](https://github.com/santi-bnt/C.U.T.Y/blob/main/docs/guides/puesta-en-marcha-electrica/img/donde-medir-cortos.jpg)).
+  The annotations identify measurement locations; the image is not a validation result.
+- `cuty-carrier-gerber-top.png`: unchanged top-layer Gerber preview
+  ([source](https://github.com/santi-bnt/C.U.T.Y/blob/main/hardware/electronics/kicad/cuty_carrier/fab/preview/cuty_carrier_top.png)),
+  not a photograph of the physical board.
+- `cuty-video-menu.jpg` and `cuty-video-face.jpg`: unchanged thumbnails from the
+  repository's documented Raspberry Pi videos ([menu](https://github.com/santi-bnt/C.U.T.Y/blob/main/media/initial-tests/thumb-menu.jpg),
+  [face/camera](https://github.com/santi-bnt/C.U.T.Y/blob/main/media/initial-tests/thumb-face.jpg)).
+  The linked videos are the Google Drive targets paired with those thumbnails in the root README.
 
 ### TUKI V2N + V4 R1
 

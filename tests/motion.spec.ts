@@ -28,8 +28,8 @@ test("desktop storytelling follows scroll without losing status boundaries", asy
     }
   }
   const cuty = page.locator('[data-story="cuty"]');
-  await expect(cuty.locator(".story-step").nth(4).locator(".evidence-state")).toHaveText("Planned");
-  await expect(cuty.locator(".story-step").nth(5).locator(".evidence-state")).toHaveText("In progress");
+  await expect(cuty.locator(".story-step").nth(4).locator(".evidence-state")).toHaveText("In progress");
+  await expect(cuty.locator(".story-step").nth(5).locator(".evidence-state")).toHaveText("Implemented");
   await expect(page.locator("body")).toHaveAttribute("data-scrolled", "true");
   expect(await page.locator(".scroll-progress").evaluate(el => getComputedStyle(el).transform)).not.toBe("matrix(0, 0, 0, 1, 0, 0)");
   await page.getByRole("link", { name: "Visit Website", exact: true }).first().scrollIntoViewIfNeeded();
@@ -122,20 +122,20 @@ test("startup intro is visible after mounting and reveals the hero on desktop an
   await expect(page.locator(".hero h1")).toHaveCSS("opacity", "1");
 });
 
-test("C.U.T.Y. cover shows the robot design and retains the PCB in technical details", async ({ page }) => {
+test("C.U.T.Y. cover uses the assembled robot photo and detail retains repository media", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const card = page.locator(".featured-project").nth(1);
   const cover = card.locator(".project-media img");
   await cover.scrollIntoViewIfNeeded();
-  await expect(cover).toHaveAttribute("src", /cuty-assembly/);
-  await expect(card.locator(".project-media figcaption")).toContainText("repository render");
+  await expect(cover).toHaveAttribute("src", /cuty-real/);
+  await expect(card.locator(".project-media figcaption")).toContainText("repository");
   await expect.poll(() => cover.evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
   await page.screenshot({ path: "test-results/cuty-robot-cover.png" });
   await page.goto("/projects/cuty");
-  await expect(page.locator(".detail-image")).toHaveCount(2);
-  await expect(page.locator(".detail-image").first().locator("img")).toHaveAttribute("src", /cuty-assembly/);
-  await expect(page.locator(".detail-image").last().locator("img")).toHaveAttribute("src", /cuty-carrier/);
+  await expect(page.locator(".detail-image")).toHaveCount(5);
+  await expect(page.locator(".detail-image").first().locator("img")).toHaveAttribute("src", /cuty-real/);
+  await expect(page.locator(".detail-image").last().locator("img")).toHaveAttribute("src", /cuty-carrier-gerber-top/);
 });
 
 test("Radar UI cover and MATT source-interface material stay attributed", async ({ page }) => {
