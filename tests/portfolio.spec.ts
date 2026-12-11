@@ -129,16 +129,16 @@ test("C.U.T.Y. presents team scope, current implementation, authentic media and 
     await expect(page.getByRole("heading", { name: "C.U.T.Y", exact: false })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Team implementation" })).toBeVisible();
     await expect(page.locator("#built").locator("..")).toContainText("Team project");
-    await expect(page.locator("#status").locator("..")).toContainText("profile-gated PWM");
-    await expect(page.locator("#status").locator("..")).toContainText("Team documentation also reports");
-    await expect(page.locator("#status").locator("..")).not.toContainText("UART bridge/protocol implementation");
-    await expect(page.locator("#status").locator("..")).not.toContainText("STM32F401 servo");
+    await expect(page.locator("#status").locator("..")).toContainText("profile-gated three-axis PWM");
+    await expect(page.locator("#status").locator("..")).toContainText("does not record all 19 validation stages");
+    await expect(page.locator("#status").locator("..")).not.toContainText("No firmware UART or STM32 implementation");
+    await expect(page.locator("#status").locator("..")).not.toContainText("physical motion and PCB validation pending");
     await expect(page.locator("#demonstrations")).toBeVisible();
     const videos = page.locator(".project-video-card");
     await expect(videos).toHaveCount(2);
-    await expect(videos.nth(0).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/18wS_ljNYKt5sPT36ad47nEqohMF8MrIP/view?usp=sharing");
+    await expect(videos.nth(0).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/18gS6-x06Or9xOns-f3th8akWCQ4lYdX0/view?usp=sharing");
     await expect(videos.nth(0)).toContainText("Touchscreen menu on Raspberry Pi 5");
-    await expect(videos.nth(1).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/18gS6-x06Or9xOns-f3th8akWCQ4lYdX0/view?usp=sharing");
+    await expect(videos.nth(1).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/18wS_ljNYKt5sPT36ad47nEqohMF8MrIP/view?usp=sharing");
     await expect(videos.nth(1)).toContainText("Animated face and camera interaction");
     const images = page.locator(".cuty-material-grid img, .project-video-thumb img");
     for (const image of await images.all()) {
