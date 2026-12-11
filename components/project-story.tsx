@@ -15,12 +15,12 @@ function getSteps(project: Project): StoryStep[] {
     { title: "CV Generation", label: "Validated LaTeX → PDF", description: project.technicalWork[2].description, state: "Implemented" },
   ];
   if (project.slug === "cuty") return [
-    { title: "Voice interaction", label: "Raspberry Pi 5 · Gemini Live", description: project.built[0], state: "Implemented" },
-    { title: "Vision and animated face", label: "Camera targets · touchscreen · lip sync", description: project.technicalWork[0].description, state: "Implemented" },
-    { title: "Motion request boundary", label: "Allowlisted goals · UART V2", description: project.technicalWork[1].description, state: "Implemented" },
-    { title: "STM32F401 · FreeRTOS", label: "Command handling · trajectories · safety", description: project.technicalWork[2].description, state: "Implemented" },
-    { title: "PWM and servo outputs", label: "Build/profile gated · calibration pending", description: project.currentStatus.find(item => item.state === "In progress")?.description ?? "Final physical calibration and integration checks remain open.", state: "In progress" },
-    { title: "Carrier PCB and enclosure", label: "KiCad v1.1 · 3D-printed design", description: project.technicalWork[3].description, state: "Implemented" },
+    { title: "Voice interaction", label: "Raspberry Pi 5 \u00b7 Gemini Live", description: project.built[0], state: "Implemented" },
+    { title: "Vision and animated face", label: "Camera targets \u00b7 touchscreen \u00b7 lip sync", description: project.technicalWork[0].description, state: "Implemented" },
+    { title: "Motion request boundary", label: "Allowlisted goals \u00b7 UART V2", description: project.technicalWork[1].description, state: "Implemented" },
+    { title: "STM32F401 \u00b7 FreeRTOS", label: "Command handling \u00b7 trajectories \u00b7 fault handling", description: project.technicalWork[2].description, state: "Implemented" },
+    { title: "Integrated physical demonstration", label: "Team-confirmed Raspberry Pi + STM32 system", description: project.currentStatus[0].description, state: "Completed" },
+    { title: "KiCad, enclosure and digital twin", label: "PCB design \u00b7 CAD \u00b7 web visualization", description: project.technicalWork[4].description, state: "Implemented" },
   ];
   return [];
 }
@@ -63,6 +63,6 @@ export function ProjectStory({ project }: { project: Project }) {
         <span className="story-step-number">{String(index + 1).padStart(2, "0")}</span><div><span className={`evidence-state state-${step.state.toLowerCase().replace(" ", "-")}`}>{step.state}</span><h4>{step.title}</h4><p>{step.description}</p></div>
       </section>)}</div>
     </div>
-    <p className="story-footnote">{isRobot ? "Repository-reported bench observations do not establish final per-axis calibration or supervised end-to-end validation." : project.currentStatus[1].description}</p>
+    <p className="story-footnote">{isRobot ? "The team confirms the integrated physical demonstration; the repository does not record all 19 stages or detailed duration and electrical-safety measurements." : project.currentStatus[1].description}</p>
   </div>;
 }
