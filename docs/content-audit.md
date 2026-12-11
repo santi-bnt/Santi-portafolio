@@ -24,17 +24,36 @@ application tests.
 
 Sources: [README](https://github.com/santi-bnt/C.U.T.Y/blob/main/README.md),
 [architecture](https://github.com/santi-bnt/C.U.T.Y/blob/main/docs/architecture.md),
-[face notes](https://github.com/santi-bnt/C.U.T.Y/blob/main/docs/face.md),
-[carrier documentation](https://github.com/santi-bnt/C.U.T.Y/blob/main/hardware/electronics/kicad/cuty_carrier/README.md).
+[STM32 firmware](https://github.com/santi-bnt/C.U.T.Y/blob/main/stm32/blackpill_uart/README.md),
+[FreeRTOS motion control](https://github.com/santi-bnt/C.U.T.Y/blob/main/docs/firmware/freertos-motion-control.md),
+[carrier PCB](https://github.com/santi-bnt/C.U.T.Y/blob/main/hardware/electronics/kicad/cuty_carrier/README.md),
+[web experience](https://github.com/santi-bnt/C.U.T.Y/blob/main/web/README.md),
+[physical validation guide](https://github.com/santi-bnt/C.U.T.Y/blob/main/docs/guides/robot-validation.md),
+and [team credits](https://github.com/santi-bnt/C.U.T.Y/blob/main/CITATION.cff).
 
-Raspberry-side voice, vision targets, UI, expressions, and UDP lip-sync signaling
-are implemented. Repository-reported checks are distinguished from portfolio
-testing. Integrated gaze, timing, display stability, and physical operation still
-require validation.
+C.U.T.Y. is a credited team robotics project. The portfolio describes the shared
+system and does not claim individual ownership of subsystems. Raspberry Pi voice,
+camera tracking, touchscreen face, UART V2 bridge, STM32F401/FreeRTOS firmware,
+trajectory and safety logic, the React/Three.js digital twin, KiCad carrier design,
+and enclosure sources are implemented in the repository. PWM output is build/profile
+gated; UART, STM32 motion firmware, and control must not be described as future
+features. The web digital twin is a frontend simulation and its motion demos do not
+command the hardware.
 
-STM32F401 is the documented target. UART motion integration and motion firmware
-are planned. PCB design artifacts do not establish fabrication or electrical
-validation. Mechanical design renders do not establish a finished robot.
+Repository-reported hardware observations include Pi audio/Gemini interaction,
+screen/touch and camera initialization, plus earlier Pi-to-STM32 UART communication
+and movement on three servo channels. These reports do not verify the current
+calibrated profile or final integrated behavior, and were not repeated for this
+portfolio. The latest repository CI run (2026-12-04, current main commit
+`727fc0e`) passed Raspberry tests, STM32 host tests/build, and web lint/tests/build;
+those are software checks, not physical qualification. Per-axis calibration,
+supervised end-to-end validation, and electrical checks remain open. A bounded PID
+appears only in the optional visual head-follow path; it is not body stabilization
+or measured servo-angle feedback.
+
+The project page uses the repository's assembled-robot photo, current CAD renders,
+an annotated carrier bring-up photo, a Gerber design preview, and two repository-linked
+video demos. Captions distinguish photographs, renders, and design previews.
 
 ## TUKI
 

@@ -111,6 +111,45 @@ test("satzivo stays linked to its live app and verified project detail", async (
   }
 });
 
+test("C.U.T.Y. presents team scope, current implementation, authentic media and demos", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+  for (const width of [375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/");
+    const card = page.locator(".featured-project").filter({ hasText: "Companion Unit That Yaps" });
+    await expect(card).toBeVisible();
+    await expect(card.getByRole("link", { name: "Visit Website" })).toHaveAttribute("href", "https://cuty.mx");
+    await expect(card.getByRole("link", { name: "View Source" })).toHaveAttribute("href", "https://github.com/santi-bnt/C.U.T.Y");
+    await expect(card.locator("img").first()).toHaveAttribute("alt", /Photograph of the assembled C\.U\.T\.Y\./);
+    await card.scrollIntoViewIfNeeded();
+    await expect.poll(() => card.locator("img").first().evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
+    await expect(card).not.toContainText("Future UART");
+    await card.getByRole("link", { name: "Explore project" }).click();
+    await expect(page).toHaveURL(/\/projects\/cuty$/);
+    await expect(page.getByRole("heading", { name: "C.U.T.Y", exact: false })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Team implementation" })).toBeVisible();
+    await expect(page.locator("#built").locator("..")).toContainText("Team project");
+    await expect(page.locator("#status").locator("..")).toContainText("profile-gated PWM");
+    await expect(page.locator("#status").locator("..")).toContainText("Team documentation also reports");
+    await expect(page.locator("#status").locator("..")).not.toContainText("UART bridge/protocol implementation");
+    await expect(page.locator("#status").locator("..")).not.toContainText("STM32F401 servo");
+    await expect(page.locator("#demonstrations")).toBeVisible();
+    const videos = page.locator(".project-video-card");
+    await expect(videos).toHaveCount(2);
+    await expect(videos.nth(0).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/18wS_ljNYKt5sPT36ad47nEqohMF8MrIP/view?usp=sharing");
+    await expect(videos.nth(0)).toContainText("Touchscreen menu on Raspberry Pi 5");
+    await expect(videos.nth(1).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/18gS6-x06Or9xOns-f3th8akWCQ4lYdX0/view?usp=sharing");
+    await expect(videos.nth(1)).toContainText("Animated face and camera interaction");
+    const images = page.locator(".cuty-material-grid img, .project-video-thumb img");
+    for (const image of await images.all()) {
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: `test-results/cuty-detail-${width}.png`, fullPage: true });
+  }
+});
+
 test("manual theme persists; system mode follows device preference", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
@@ -139,8 +178,9 @@ test("all project routes render evidence, source links and responsive architectu
     await expect(page.getByRole("heading", { name: "Architecture", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "View Source", exact: true })).toHaveAttribute("href", project.githubUrl);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.locator("img").evaluateAll(images => images.forEach(image => { if (image instanceof HTMLImageElement) image.loading = "eager"; }));
+    await expect.poll(() => page.locator("img").evaluateAll(images => images.every(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0))).toBe(true);
     await page.locator("footer").scrollIntoViewIfNeeded();
-    await expect.poll(() => page.locator("img").evaluateAll(images => images.every(img => img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0))).toBe(true);
     if (project.slug === "cuty") {
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.screenshot({ path: `test-results/cuty-${width}-light.png`, fullPage: true });

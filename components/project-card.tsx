@@ -6,7 +6,7 @@ import { Arrow, ExternalLink, TechTags } from "./ui";
 import { ProjectStory } from "./project-story";
 
 export function FeaturedProject({ project, index }: { project: Project; index: number }) {
-  const visualCaption = project.slug === "tuki" ? "track → filter → simulate / embedded UART + PWM" : project.slug === "dc-motor-control" ? "CONTROL_PERIOD_MS = 10" : project.slug === "skiliair" ? "acquire → persist → visualize" : project.slug === "cuty" ? "enclosure design / repository render" : "discover → evaluate → track";
+  const visualCaption = project.slug === "tuki" ? "track → filter → simulate / embedded UART + PWM" : project.slug === "dc-motor-control" ? "CONTROL_PERIOD_MS = 10" : project.slug === "skiliair" ? "acquire → persist → visualize" : project.slug === "cuty" ? "assembled team prototype / repository photo" : "discover → evaluate → track";
   return <article className="featured-project"><div className={`project-visual visual-${project.slug}`}>
     <div className="visual-label"><span>PROJECT / {String(index + 1).padStart(2, "0")}</span><span>{project.categories[0]}</span></div>
     {project.images.length ? <figure className={`project-media media-${project.images[0].kind || "diagram"}`}><Image src={project.images[0].src} alt={project.images[0].alt} width={project.images[0].width || 1000} height={project.images[0].height || 1000} sizes="(max-width: 767px) 90vw, 40vw"/><figcaption>{project.images[0].caption}</figcaption></figure> : <Architecture nodes={project.architecture} compact />}

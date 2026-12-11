@@ -16,6 +16,7 @@ export type Project = {
   demoUrl?: string;
   websiteUrl?: string;
   images: { src: string; alt: string; caption: string; sourceUrl: string; width?: number; height?: number; kind?: "render" | "photo" | "screenshot" | "diagram" | "illustration" | "reconstruction" }[];
+  videos?: { title: string; description: string; url: string; thumbnail: string; alt: string; sourceUrl: string; width: number; height: number }[];
   highlights: string[];
   built: string[];
   architecture: ArchitectureNode[];
@@ -59,35 +60,64 @@ export const projects: Project[] = [
   {
     slug: "cuty",
     name: "C.U.T.Y.",
-    eyebrow: "Cute Utility That Yaps · Robotics",
-    shortDescription: "An expressive desktop companion connecting voice, vision, and an animated face.",
-    description: "C.U.T.Y. combines Raspberry Pi software for conversation, vision, and a touchscreen face with a carrier PCB design for a future STM32 motion layer. The current implementation is strongest on the Raspberry Pi side; physical movement and integrated hardware validation remain in development.",
-    goal: "Connect conversational behavior with a readable physical interface while keeping AI, rendering, and future real-time motor control in separate domains.",
-    status: "In development",
+    eyebrow: "Companion Unit That Yaps · Team robotics project",
+    shortDescription: "A team-built desk companion combining voice, camera-based face tracking, an animated touchscreen face, and profile-gated servo motion.",
+    description: "C.U.T.Y. (Companion Unit That Yaps) is a team robotics project developed at Tecnológico de Monterrey, Campus Guadalajara. Raspberry Pi 5 software handles voice, vision, the animated face, and high-level behavior; a separate STM32F401 and FreeRTOS firmware path owns UART command handling and motion control. The repository also contains a KiCad carrier PCB, a 3D-printable enclosure, and a frontend-only digital twin. The public project credits multiple team members and does not assign individual ownership to each subsystem.",
+    goal: "Connect voice and visual interaction to local actuator control while keeping high-level behavior on the Raspberry Pi and real-time motion and safety logic on the STM32.",
+    status: "System integration in progress",
     featured: true,
-    technologies: ["Raspberry Pi 5", "Python", "Gemini Live", "Computer vision", "KiCad", "STM32F401 · target"],
-    categories: ["Robotics", "Embedded", "Hardware"],
+    technologies: ["Python", "C", "STM32F401", "FreeRTOS", "UART V2", "OpenCV", "Gemini Live", "Raspberry Pi 5", "React Three Fiber", "TypeScript", "Three.js", "PWM", "KiCad", "CadQuery", "Digital Signal Processing"],
+    categories: ["Robotics", "Embedded", "Software", "Hardware"],
     githubUrl: repo("C.U.T.Y"),
     websiteUrl: "https://cuty.mx",
     images: [
-      { src: "/images/cuty-assembly.jpg", alt: "Repository design render of C.U.T.Y. showing its light enclosure, orange details, screen face, arms, and rounded base", caption: "C.U.T.Y. enclosure design — repository render, not a photograph of a completed robot. Physical assembly and movement remain in development.", sourceUrl: file("C.U.T.Y", "web/public/assembly/poster.jpg"), width: 540, height: 900, kind: "render" },
-      { src: "/images/cuty-carrier-top.png", alt: "Top-layer Gerber preview of the C.U.T.Y. carrier PCB with component outlines, pads, and routed traces", caption: "Carrier PCB v1.1 — repository Gerber preview. Fabrication and electrical validation are pending.", sourceUrl: file("C.U.T.Y", "hardware/electronics/kicad/cuty_carrier/fab/preview/cuty_carrier_top.png"), kind: "diagram" },
+      { src: "/images/cuty-real.png", alt: "Photograph of the assembled C.U.T.Y. robot on a workbench, with its screen, camera, arms, and enclosure visible", caption: "Assembled C.U.T.Y. prototype — photograph from the project repository.", sourceUrl: file("C.U.T.Y", "web/public/assembly/cuty-real.png"), width: 589, height: 666, kind: "photo" },
+      { src: "/images/cuty-v17-front-render.png", alt: "Front three-quarter CAD render of the current C.U.T.Y. Nido enclosure with screen face and arms", caption: "Nido V17 mechanical design — repository CAD render, not a photograph.", sourceUrl: file("C.U.T.Y", "hardware/cad/carcasa_v17_fija/renders/frente_34.png"), width: 1100, height: 1100, kind: "render" },
+      { src: "/images/cuty-v17-xray-render.png", alt: "X-ray CAD render showing the internal arrangement of the C.U.T.Y. enclosure", caption: "Nido V17 internal arrangement — repository X-ray render.", sourceUrl: file("C.U.T.Y", "hardware/cad/carcasa_v17_fija/renders/rayos_x.png"), width: 1100, height: 1100, kind: "render" },
+      { src: "/images/cuty-pcb-bringup.jpg", alt: "Photograph of the C.U.T.Y. carrier PCB during a continuity-check guide, with multimeter probes and annotated power test points", caption: "Carrier v1.1 in an annotated continuity-check guide. The image documents test locations; it is not a validation result.", sourceUrl: file("C.U.T.Y", "docs/guides/puesta-en-marcha-electrica/img/donde-medir-cortos.jpg"), width: 1400, height: 1050, kind: "photo" },
+      { src: "/images/cuty-carrier-gerber-top.png", alt: "Top-layer Gerber design preview of the C.U.T.Y. carrier PCB showing component outlines, connectors, pads, and routed traces", caption: "Carrier v1.1 top copper and silkscreen — Gerber design preview, not a board photograph.", sourceUrl: file("C.U.T.Y", "hardware/electronics/kicad/cuty_carrier/fab/preview/cuty_carrier_top.png"), width: 1600, height: 1473, kind: "diagram" },
     ],
-    highlights: ["Voice conversation, camera targets, and animated facial expressions.", "Local UDP link for expression state and audio-driven mouth movement.", "KiCad carrier design; STM32 motion firmware and fabrication pending."],
-    built: ["Raspberry touchscreen menu, Wi-Fi interface, animated eyes, expressions, and mouth rendering.", "Camera face detection/tracking and voice-to-face state updates over local UDP.", "A two-layer KiCad carrier design with schematic, Gerbers, and BOM for Raspberry Pi 5 and STM32F401 Black Pill."],
-    architecture: [{ title: "Raspberry Pi 5", detail: "AI · voice · vision · touchscreen" }, { title: "Local UDP → face", detail: "Expressions · speaking state · pixels" }, { title: "Pi → UART → STM32F401", detail: "Separate future motion / safety branch", planned: true, branchStart: true }, { title: "Servos & IMU", detail: "Physical feedback and movement", planned: true }],
+    videos: [
+      { title: "Touchscreen menu on Raspberry Pi 5", description: "1:40 · Early bench test of the Terminal, Internet, and C.U.T.Y. menu before the carrier board.", url: "https://drive.google.com/file/d/18wS_ljNYKt5sPT36ad47nEqohMF8MrIP/view?usp=sharing", thumbnail: "/images/cuty-video-menu.jpg", alt: "Video thumbnail showing the C.U.T.Y. touchscreen menu connected to a Raspberry Pi on a workbench", sourceUrl: file("C.U.T.Y", "README.md"), width: 640, height: 1138 },
+      { title: "Animated face and camera interaction", description: "2:41 · Early test showing the animated face while the camera is moved around.", url: "https://drive.google.com/file/d/18gS6-x06Or9xOns-f3th8akWCQ4lYdX0/view?usp=sharing", thumbnail: "/images/cuty-video-face.jpg", alt: "Video thumbnail showing C.U.T.Y.'s animated face on the touchscreen with the camera module held above it", sourceUrl: file("C.U.T.Y", "README.md"), width: 640, height: 1138 },
+    ],
+    highlights: ["Raspberry Pi 5 software for Gemini Live voice interaction, camera-based face tracking, and an animated touchscreen face.", "STM32F401 firmware with FreeRTOS, UART V2, trajectory control, heartbeat handling, and profile-gated PWM outputs.", "Team-designed KiCad carrier and 3D-printed enclosure, with repository photos, renders, Gerber previews, and bring-up guides."],
+    built: [
+      "Python software on Raspberry Pi 5 for Gemini Live voice sessions, camera-based face detection and tracking, touchscreen UI, animated expressions, and audio-driven mouth movement.",
+      "C firmware for STM32F401 with FreeRTOS tasks, UART V2 framing, named-axis motion commands, bounded trajectories, heartbeat monitoring, and local safety states. Physical PWM callbacks are gated by firmware build/profile configuration.",
+      "A React 19, TypeScript, and Vite digital twin using React Three Fiber and Three.js. The web scene is a frontend simulation; its motion demonstrations do not command the robot. Optional status telemetry is read-only.",
+      "KiCad carrier v1.1 sources, schematic, Gerbers, BOM, and documented supplier-assembly order, plus a parametric 3D-printable enclosure and assembly guides.",
+      "Digital filters in C and Python: a five-tap FIR on the STM32 head-pan command path and an optional microphone speech band-pass on Raspberry Pi. The website's plots use synthetic signals.",
+    ],
+    architecture: [
+      { title: "Raspberry Pi 5", detail: "Voice · vision · touchscreen · high-level behavior" },
+      { title: "UART V2", detail: "Named-axis goals · heartbeat · ACK / NACK · telemetry" },
+      { title: "STM32F401 · FreeRTOS", detail: "Command parsing · motion tasks · local safety state" },
+      { title: "PWM · 3 MG996R servos", detail: "Profile-gated output · per-axis calibration required" },
+    ],
     technicalWork: [
-      { title: "A face with separate ownership", description: "Vision produces normalized targets; the face renders pixels. Voice and face processes exchange expressions and speaking levels over local UDP." },
-      { title: "Conversation and audio", description: "Gemini supports menu-started hands-free conversation. The keyboard CLI also has optional OpenAI support." },
-      { title: "Hardware integration design", description: "The carrier connects compute, display, audio, and future servo control. Native KiCad sources, fabrication outputs, and stored design checks are present; they do not establish electrical validation." },
+      { title: "Keep perception separate from actuation", description: "Camera detection and tracking produce visual targets for the animated face. The optional head-follow path converts visual error into a bounded pan goal through the Raspberry motion gate; vision and face rendering do not generate PWM directly." },
+      { title: "A defined Pi-to-STM32 boundary", description: "High-level behavior requests allowlisted named-axis goals through a shared motion executor. The Raspberry bridge serializes UART V2; it does not stream raw servo PWM. The STM32 owns command parsing, state, trajectories, and output gating." },
+      { title: "FreeRTOS motion and safety", description: "The STM32 firmware separates UART reception, command handling, motion, safety monitoring, and transmission across RTOS tasks. Heartbeat timeout, explicit ARM/START states, and profile-gated outputs are implemented in source; hardware fault-injection and final calibration are still open." },
+      { title: "Electronics and mechanical integration", description: "The KiCad carrier joins the Raspberry Pi, Black Pill, display, audio board, power rails, and servo connectors. The repository includes a documented supplier-assembly order, PCB bring-up photos, and a current CAD enclosure; receipt, electrical checks, calibration, and stable integrated operation must be verified separately." },
+      { title: "Digital signal processing", description: "The STM32 code applies a five-tap FIR to the head-pan command path at a nominal 50 Hz. Raspberry Pi code includes a 511-tap speech band-pass for incoming microphone audio, disabled by default. The website plots synthetic reference signals; documented filter responses are calculations, not physical measurements." },
     ],
     currentStatus: [
-      { state: "Implemented", description: "Voice interaction, touchscreen UI, camera-based visual targets, expressions, and audio-driven mouth animation exist in the Raspberry software." },
-      { state: "Tested", description: "Repository notes report Pi audio capture/playback and Gemini replies, plus observed screen/touch and camera initialization. These are repository-reported checks, not tests repeated for this portfolio." },
-      { state: "In progress", description: "Display stability, end-to-end gaze tracking, and lip-sync timing still require physical validation. PCB design files are available, but fabrication, assembly, and electrical validation are pending." },
-      { state: "Planned", description: "UART bridge/protocol implementation, STM32F401 servo/IMU/PID/safety firmware, full robot movement, persistent memory, and integrated mechanical operation." },
+      { state: "Implemented", description: "Repository source contains the Raspberry Pi voice, vision, face and UI software; STM32F401 C firmware with FreeRTOS, UART V2, motion/trajectory logic and profile-gated PWM; and the frontend digital twin, carrier PCB design and enclosure model." },
+      { state: "Tested", description: "The latest repository CI run (Dec 4, 2026; current main commit 727fc0e) passed Raspberry Pi tests, STM32 host tests and firmware build, plus web lint, tests, and build. Team documentation also reports Pi audio/Gemini, display/touch and camera observations, and earlier physical Pi-to-STM32 UART and three-servo movement. Those reports do not verify the current calibrated profile or final integrated behavior; this portfolio did not repeat hardware tests." },
+      { state: "In progress", description: "Final per-axis calibration, current profile-to-board commissioning, and the supervised integrated validation sequence remain open. The repository documents the carrier production package and supplier assembly, but receipt, hand-fitted parts, electrical checks, and stable operation must be confirmed separately." },
     ],
-    sources: [{ label: "Current architecture and ownership", url: file("C.U.T.Y", "docs/architecture.md") }, { label: "Face implementation and validation limits", url: file("C.U.T.Y", "docs/face.md") }, { label: "Carrier PCB documentation", url: file("C.U.T.Y", "hardware/electronics/kicad/cuty_carrier/README.md") }],
+    sources: [
+      { label: "Project overview, team credits, and linked demo thumbnails", url: file("C.U.T.Y", "README.md") },
+      { label: "Subsystem ownership and reported hardware observations", url: file("C.U.T.Y", "docs/architecture.md") },
+      { label: "STM32F401 / FreeRTOS firmware and UART V2", url: file("C.U.T.Y", "stm32/blackpill_uart/README.md") },
+      { label: "FIR filters and validation boundaries", url: file("C.U.T.Y", "docs/raspberry/digital-signal-processing-fir.md") },
+      { label: "Carrier PCB design and supplier assembly package", url: file("C.U.T.Y", "hardware/electronics/kicad/cuty_carrier/README.md") },
+      { label: "Digital twin scope and web implementation", url: file("C.U.T.Y", "web/README.md") },
+      { label: "Physical validation sequence and remaining checks", url: file("C.U.T.Y", "docs/guides/robot-validation.md") },
+      { label: "Latest automated Raspberry, STM32, and web CI run", url: "https://github.com/santi-bnt/C.U.T.Y/actions/runs/47416880132" },
+      { label: "Team authorship metadata", url: file("C.U.T.Y", "CITATION.cff") },
+    ],
   },
   {
     slug: "tuki",
