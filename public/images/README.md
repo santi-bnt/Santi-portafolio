@@ -108,5 +108,5 @@ used.
 
 ### satzivo
 
-- `satzivo-ui-screenshot-crop.webp`: cropped, authentic capture of the public production sign-in screen, with no authenticated account or learner progress shown. Captured from [satzivo.vercel.app](https://satzivo.vercel.app) on 22 December 2026 and converted to WebP.
+- `satzivo-dashboard-redacted.webp`: user-provided production dashboard screenshot. The greeting name and account-specific progress values are obscured; the Goethe A2 preparation UI, navigation, statistics, and progress interface remain visible. Converted to WebP.
 - `satzivo-system.svg`: architecture illustration remains in the project detail gallery with its original README attribution and caveat.

@@ -223,7 +223,7 @@ export const projects: Project[] = [
     githubUrl: repo("satzivo"),
     websiteUrl: "https://satzivo.vercel.app",
     images: [
-      { src: "/images/satzivo-ui-screenshot-crop.webp", alt: "Authentic public satzivo sign-in screen captured from production without a signed-in account or learner data", caption: "Production sign-in screen; no learner account or progress data shown.", sourceUrl: "https://satzivo.vercel.app", width: 360, height: 280, kind: "screenshot" },
+      { src: "/images/satzivo-dashboard-redacted.webp", alt: "satzivo Goethe A2 dashboard with navigation, preparation cards, statistics, and study progress; personal name and account counts redacted", caption: "User-provided production dashboard screenshot; greeting name and personal progress counts redacted.", sourceUrl: "https://satzivo.vercel.app", width: 2529, height: 1422, kind: "screenshot" },
       { src: "/images/satzivo-system.svg", alt: "satzivo architecture illustration linking German practice in Spanish and English to a React interface, an Express API, and Supabase Auth with PostgreSQL row-level security", caption: "Architecture illustration based on the repository. Example German text; not an application screenshot or learner progress record.", sourceUrl: file("satzivo", "README.md"), width: 1500, height: 1000, kind: "illustration" },
     ],
     highlights: ["Authenticated study progress with Supabase Auth and PostgreSQL RLS.", "Exam practice, spaced repetition, and Spanish/English support.", "301-entry local dictionary with an attributed external fallback."],
