@@ -214,7 +214,7 @@ ul, ol { margin: 0; padding: 0; }
 .technical-work article:first-child h3 { margin-top: 0; }
 .status-list { display: grid; gap: 23px; }
 .evidence-state { display: inline-flex; padding: 3px 9px; border: 1px solid var(--line); color: var(--muted); font: 10px/1.7 Consolas, monospace; border-radius: 4px; margin-bottom: 10px; }
-.state-implemented, .state-tested { color: var(--accent); }
+.state-completed, .state-implemented, .state-tested { color: var(--accent); }
 .state-planned { border-style: dashed; }
 .detail-sidebar { display: flex; flex-direction: column; gap: 40px; }
 .detail-sidebar h2 { font-size: 18px; letter-spacing: -.025em; margin-top: 10px; }
