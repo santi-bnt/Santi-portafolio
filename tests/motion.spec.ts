@@ -70,7 +70,7 @@ test("Radar UI cover and MATT source-interface material stay attributed", async 
     await page.goto(`/projects/${slug}`);
     const original = page.locator(`.detail-image:has(img[src*="${slug === "matt" ? "matt-interface" : "radar-interface"}"])`);
     await expect(original).toHaveCount(1);
-    await expect(original.locator("figcaption")).toContainText("preview");
+    await expect(original.locator("figcaption")).toContainText("screenshot");
     await expect(original.locator("a")).toHaveAttribute("href", /^https:\/\/github.com\/santi-bnt\//);
   }
 });

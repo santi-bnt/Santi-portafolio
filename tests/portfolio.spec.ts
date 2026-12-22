@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+﻿import { expect, test } from "@playwright/test";
 import { projects } from "../data/projects";
 
 test("DC motor detail uses one local player with a Drive alternative after Overview", async ({ page }) => {
@@ -21,7 +21,7 @@ test("video demonstrations follow Overview and use clean UTF-8 icons on mobile a
     for (const slug of ["dc-motor-control", "tic-cat-toe"]) {
       await page.goto(`/projects/${slug}`);
       expect(await page.locator("#overview").evaluate(element => element.parentElement?.nextElementSibling?.getAttribute("aria-labelledby"))).toBe("demonstrations");
-      expect(await page.locator("main").innerText()).not.toMatch(/Ãƒ|Ã‚|Ã¢(?:â€ |â€“|â‚¬)/);
+      expect(await page.locator("main").innerText()).not.toMatch(/ÃƒÆ’|Ãƒâ€š|ÃƒÂ¢(?:Ã¢â‚¬Â |Ã¢â‚¬â€œ|Ã¢â€šÂ¬)/);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await expect(page.locator("#demonstrations")).toBeVisible();
     }
@@ -31,7 +31,15 @@ test("video demonstrations follow Overview and use clean UTF-8 icons on mobile a
 test("Tic-Cat-Toe detail shows both real team video demonstrations", async ({ page }) => {
   await page.goto("/projects/tic-cat-toe");
   await expect(page.getByRole("heading", { name: "Video Demonstrations" })).toBeVisible();
-  await expect(page.locator("#built").locator("..")).toContainText("Team project");
+  await expect(page.locator(".team-project-label")).toHaveText("Team Project");
+  await expect(page.getByRole("heading", { name: "Technical Implementation" })).toBeVisible();
+  await expect(page.locator("#built").locator("..")).toContainText("ESP32-S3 coordinates the Quest game, BLE state, LDR cell detection, and Y-axis position control");
+  await expect(page.locator("#built").locator("..")).toContainText("separate ESP32 controls the X axis");
+  await expect(page.locator("#built").locator("..")).toContainText("Both axes use encoder-based PID position control");
+  await expect(page.locator("#built").locator("..")).toContainText("automatic homing");
+  await expect(page.locator("main")).not.toContainText(/individual contribution boundaries|complete physical validation|older non-homing firmware|third-row coordinate/i);
+  await expect(page.locator(".detail-image figcaption")).toContainText("Concept illustration");
+  await expect(page.getByRole("heading", { name: "Repository & Documentation" })).toBeVisible();
   const videos = page.locator(".project-video-card");
   await expect(videos).toHaveCount(2);
   await expect(videos.nth(0)).toContainText("Initial Hardware Integration Test");
@@ -118,7 +126,7 @@ test("TUKI uses the existing featured card, authentic imagery, filters and detai
     await expect(page.getByRole("link", { name: "Live Demo" })).toHaveAttribute("href", "https://tuki-arm.vercel.app/");
     await expect(page.locator(".detail-image")).toHaveCount(2);
     await expect(page.locator(".detail-image").first().locator("img")).toHaveAttribute("src", /tuki-v2n-v4-r1/);
-    await expect(page.locator("#status").locator("..")).toContainText("browser runs simulation separately from the firmware");
+    await expect(page.getByRole("heading", { name: "Technical Implementation" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     for (const img of await page.locator(".detail-image img").all()) {
       await img.scrollIntoViewIfNeeded();
@@ -128,6 +136,19 @@ test("TUKI uses the existing featured card, authentic imagery, filters and detai
     await page.screenshot({ path: `test-results/tuki-detail-${width}.png`, fullPage: true });
   }
   expect(errors).toEqual([]);
+});
+
+test("project pages use concise editorial sections and avoid audit phrasing", async ({ page }) => {
+  const auditLanguage = /individual contribution boundaries|complete physical validation is not asserted|the repository contains|the repository documents|evidence & boundaries|not evidence of completed implementation|not evidence of physical validation|this portfolio does not|the repository does not record/i;
+  for (const project of projects) {
+    await page.goto(`/projects/${project.slug}`);
+    const body = await page.locator("main").innerText();
+    expect(body, project.slug).not.toMatch(auditLanguage);
+    await expect(page.getByRole("heading", { name: "Project Overview" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "System Architecture" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Technologies" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Repository & Documentation" })).toHaveCount(project.sources.length ? 1 : 0);
+  }
 });
 
 test("satzivo stays linked to its live app and verified project detail", async ({ page }) => {
@@ -146,7 +167,7 @@ test("satzivo stays linked to its live app and verified project detail", async (
     await card.locator(".small-project-heading h3 a").click();
     await expect(page).toHaveURL(/\/projects\/satzivo$/);
     await expect(page.locator("h1")).toContainText("satzivo");
-    await expect(page.locator("#status").locator("..")).toContainText("Authenticated learning flows were not exercised");
+    await expect(page.locator("main")).toContainText("user-scoped database policies");
     await expect(page.locator(".detail-image img").nth(1)).toHaveAttribute("src", /satzivo-system/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
@@ -168,12 +189,11 @@ test("C.U.T.Y. presents team scope, current implementation, authentic media and 
     await card.locator(".small-project-heading h3 a").click();
     await expect(page).toHaveURL(/\/projects\/cuty$/);
     await expect(page.getByRole("heading", { name: "C.U.T.Y", exact: false })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Team implementation" })).toBeVisible();
-    await expect(page.locator("#built").locator("..")).toContainText("Team project");
-    await expect(page.locator("#status").locator("..")).toContainText("profile-gated three-axis PWM");
-    await expect(page.locator("#status").locator("..")).toContainText("does not record all 19 validation stages");
-    await expect(page.locator("#status").locator("..")).not.toContainText("No firmware UART or STM32 implementation");
-    await expect(page.locator("#status").locator("..")).not.toContainText("physical motion and PCB validation pending");
+    await expect(page.getByRole("heading", { name: "Technical Implementation" })).toBeVisible();
+    await expect(page.locator(".team-project-label")).toHaveText("Team Project");
+    await expect(page.locator("#built").locator("..")).toContainText("Team-developed STM32F401 C firmware uses FreeRTOS/CMSIS-RTOS2");
+    await expect(page.locator("#built").locator("..")).toContainText("profile-gated PWM for HEAD_PAN, LEFT_ARM, and RIGHT_ARM");
+    await expect(page.locator("main")).not.toContainText(/individual subsystem ownership|does not record all 19 validation stages/i);
     await expect(page.locator("#demonstrations")).toBeVisible();
     const videos = page.locator(".project-video-card");
     await expect(videos).toHaveCount(2);
@@ -215,13 +235,12 @@ test("all project routes render evidence, source links and responsive architectu
     const response = await page.goto(`/projects/${project.slug}`);
     expect(response?.status(), `route failed for project ${project.slug}`).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(project.name);
-    await expect(page.getByRole("heading", { name: "Current status", exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Architecture", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Project Overview", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "System Architecture", exact: true })).toBeVisible();
     if (project.githubUrl) {
       await expect(page.getByRole("link", { name: "View Source", exact: true })).toHaveAttribute("href", project.githubUrl);
     } else {
       await expect(page.getByRole("link", { name: "View Source", exact: true })).toHaveCount(0);
-      await expect(page.getByText(/source release is pending/i)).toBeVisible();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.locator("img").evaluateAll(images => images.forEach(image => { if (image instanceof HTMLImageElement) image.loading = "eager"; }));
@@ -240,7 +259,7 @@ test("Remote PC concept art is labeled and project grid centers partial rows at 
   await page.emulateMedia({ reducedMotion: "reduce" });
   const remotePc = projects.find(project => project.slug === "remote-pc");
   expect(remotePc?.images[0]?.kind).toBe("illustration");
-  expect(remotePc?.images[0]?.caption).toMatch(/concept illustration.*not a photograph.*physical validation/i);
+  expect(remotePc?.images[0]?.caption).toBe("Concept illustration.");
 
   for (const viewport of [
     { width: 1440, height: 1100, columns: 3 },
@@ -276,11 +295,12 @@ test("Remote PC concept art is labeled and project grid centers partial rows at 
 
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto("/projects/remote-pc");
-  const detailImage = page.getByRole("img", { name: /Original conceptual illustration/i });
+  const detailImage = page.getByRole("img", { name: /conceptual illustration of a laptop/i });
   await detailImage.scrollIntoViewIfNeeded();
   await expect(detailImage).toBeVisible();
   await expect.poll(() => detailImage.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  await expect(page.getByText(/not a photograph of the prototype or evidence of physical validation/i)).toBeVisible();
+  await expect(page.locator(".detail-image figcaption")).toContainText("Concept illustration");
+  await expect(page.locator(".detail-image figcaption a")).toHaveAttribute("href", /ARCHITECTURE\.md$/);
   await page.locator(".site-header").evaluate(element => { (element as HTMLElement).style.visibility = "hidden"; });
   await page.locator(".detail-image").screenshot({ path: "test-results/remote-pc-detail-1440.png" });
 });

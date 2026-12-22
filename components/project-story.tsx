@@ -19,7 +19,7 @@ function getSteps(project: Project): StoryStep[] {
     { title: "Vision and animated face", label: "Camera targets \u00b7 touchscreen \u00b7 lip sync", description: project.technicalWork[0].description, state: "Implemented" },
     { title: "Motion request boundary", label: "Allowlisted goals \u00b7 UART V2", description: project.technicalWork[1].description, state: "Implemented" },
     { title: "STM32F401 \u00b7 FreeRTOS", label: "Command handling \u00b7 trajectories \u00b7 fault handling", description: project.technicalWork[2].description, state: "Implemented" },
-    { title: "Integrated physical demonstration", label: "Team-confirmed Raspberry Pi + STM32 system", description: project.currentStatus[0].description, state: "Completed" },
+    { title: "Integrated system", label: "Raspberry Pi + STM32", description: "The integrated design combines conversational interaction, camera tracking, and embedded motion control.", state: "Completed" },
     { title: "KiCad, enclosure and digital twin", label: "PCB design \u00b7 CAD \u00b7 web visualization", description: project.technicalWork[4].description, state: "Implemented" },
   ];
   return [];
@@ -63,6 +63,6 @@ export function ProjectStory({ project }: { project: Project }) {
         <span className="story-step-number">{String(index + 1).padStart(2, "0")}</span><div><span className={`evidence-state state-${step.state.toLowerCase().replace(" ", "-")}`}>{step.state}</span><h4>{step.title}</h4><p>{step.description}</p></div>
       </section>)}</div>
     </div>
-    <p className="story-footnote">{isRobot ? "The team confirms the integrated physical demonstration; the repository does not record all 19 stages or detailed duration and electrical-safety measurements." : project.currentStatus[1].description}</p>
+    {isRobot && <p className="story-footnote">Team project · Integrated hardware demonstration.</p>}
   </div>;
 }

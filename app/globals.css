@@ -204,8 +204,9 @@ ul, ol { margin: 0; padding: 0; }
 .project-page-header { padding-block: 55px; border-bottom: 1px solid var(--line); }
 .project-page-header h1 { font-size: clamp(36px, 5vw, 68px); margin-block: 20px; }
 .project-lead { font-size: 20px; line-height: 1.65; max-width: 760px; color: var(--muted); }
-.detail-meta { display: flex; gap: 25px; align-items: center; margin-top: 30px; font-size: 13px; }
+.detail-meta { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-top: 30px; font-size: 13px; }
 .detail-meta .status { font-size: 10px; }
+.team-project-label { color: var(--muted); font: 10px/1.7 Consolas, monospace; letter-spacing: .04em; }
 .project-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 90px; padding-top: 60px; }
 .project-detail-body section { margin-bottom: 60px; scroll-margin-top: 120px; }
 .project-detail-body section > .eyebrow { margin-bottom: 14px; }
@@ -403,6 +404,9 @@ html[data-motion="full"] [data-reveal][data-visible="true"] { opacity: 1; transf
 .pcb-figure img { transition: transform .7s var(--ease-out); }
 .pcb-figure figcaption { color: #41516c; }
 .detail-image img { background: #e8edf5; }
+.project-status-note { margin-top: -25px; }
+.detail-image figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.detail-image figcaption a { white-space: nowrap; }
 .project-page-cuty .team-note { border-left: 2px solid var(--accent); padding: 10px 14px; background: color-mix(in srgb, var(--accent) 6%, var(--card)); }
 .cuty-material-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; }
 .cuty-material-grid .detail-image { min-width: 0; }
