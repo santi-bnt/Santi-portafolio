@@ -36,20 +36,22 @@ test("projects are available immediately with and without JavaScript", async ({ 
   await context.close();
 });
 
-test("C.U.T.Y. cover uses the assembled robot photo and detail retains repository media", async ({ page }) => {
+test("C.U.T.Y. cover uses the complete CAD render and detail retains photos and repository media", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const card = page.locator(".small-project").filter({ hasText: "Companion Unit That Yaps" });
   const cover = card.locator(".small-project-media img");
   await cover.scrollIntoViewIfNeeded();
-  await expect(cover).toHaveAttribute("src", /cuty-real/);
-  await expect(card.locator(".small-project-media-label")).toHaveText("Prototype photo");
+  await expect(cover).toHaveAttribute("src", /cuty-v17-front-render/);
+  await expect(card.locator(".small-project-media-label")).toHaveText("CAD render");
   await expect.poll(() => cover.evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
   await page.screenshot({ path: "test-results/cuty-robot-cover.png" });
   await page.goto("/projects/cuty");
   await expect(page.locator(".detail-image")).toHaveCount(5);
-  await expect(page.locator(".detail-image").first().locator("img")).toHaveAttribute("src", /cuty-real/);
-  await expect(page.locator(".detail-image").nth(2).locator("img")).toHaveAttribute("src", /cuty-carrier-gerber-top/);
+  await expect(page.locator(".detail-image").first().locator("img")).toHaveAttribute("src", /cuty-v17-front-render/);
+  await expect(page.locator(".detail-image").first().locator("figcaption")).toHaveText(/CAD render/);
+  await expect(page.locator(".detail-image").nth(1).locator("img")).toHaveAttribute("src", /cuty-real/);
+  await expect(page.locator(".detail-image").nth(3).locator("img")).toHaveAttribute("src", /cuty-carrier-gerber-top/);
 });
 
 test("Radar UI cover and MATT source-interface material stay attributed", async ({ page }) => {

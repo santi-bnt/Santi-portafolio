@@ -182,7 +182,7 @@ test("C.U.T.Y. presents team scope, current implementation, authentic media and 
     await expect(card).toBeVisible();
     await expect(card.getByRole("link", { name: "Website" })).toHaveAttribute("href", "https://cuty.mx");
     await expect(card.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/santi-bnt/C.U.T.Y");
-    await expect(card.locator("img").first()).toHaveAttribute("alt", /Photograph of the assembled C\.U\.T\.Y\./);
+  await expect(card.locator("img").first()).toHaveAttribute("alt", /CAD render of the complete white C\.U\.T\.Y\./);
     await card.scrollIntoViewIfNeeded();
     await expect.poll(() => card.locator("img").first().evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
     await expect(card).not.toContainText("Future UART");
