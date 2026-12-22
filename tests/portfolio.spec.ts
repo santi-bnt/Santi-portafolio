@@ -1,20 +1,37 @@
 import { expect, test } from "@playwright/test";
 import { projects } from "../data/projects";
 
-test("DC motor detail links the original recording and its real thumbnail", async ({ page }) => {
+test("DC motor detail links the original Drive and local recordings", async ({ page }) => {
   await page.goto("/projects/dc-motor-control");
   await expect(page.getByRole("heading", { name: "Video Demonstrations" })).toBeVisible();
   const video = page.locator(".project-video-card");
-  await expect(video).toHaveCount(1);
-  await expect(video).toContainText("DC Motor Control with Meta Quest");
-  await expect(video).toContainText("59 s");
-  await expect(video.locator("a")).toHaveAttribute("href", "/videos/dc-motor.mp4");
-  const thumbnail = video.locator("img");
+  await expect(video).toHaveCount(2);
+  await expect(video.nth(0)).toContainText("DC Motor Control with Meta Quest");
+  await expect(video.nth(0).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing");
+  await expect(video.nth(1).locator("a")).toHaveAttribute("href", "/videos/dc-motor.mp4");
+  await expect(video.nth(1)).toContainText("59 s");
+  const thumbnail = video.nth(1).locator("img");
   await expect(thumbnail).toHaveAttribute("src", /dc-motor-video/);
   const thumbnailResponse = await page.request.get(new URL((await thumbnail.getAttribute("src"))!, page.url()).toString());
   expect(thumbnailResponse.status()).toBe(200);
   await thumbnail.scrollIntoViewIfNeeded();
   await expect.poll(() => thumbnail.evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true);
+});
+
+test("Tic-Cat-Toe detail shows both real team video demonstrations", async ({ page }) => {
+  await page.goto("/projects/tic-cat-toe");
+  await expect(page.getByRole("heading", { name: "Video Demonstrations" })).toBeVisible();
+  await expect(page.locator("#built").locator("..")).toContainText("Team project");
+  const videos = page.locator(".project-video-card");
+  await expect(videos).toHaveCount(2);
+  await expect(videos.nth(0)).toContainText("prueba 1");
+  await expect(videos.nth(0).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/1nqwA9axBqRkADD1vAZuHD0s31LBe4D8G/view?usp=sharing");
+  await expect(videos.nth(1)).toContainText("Video funcionando");
+  await expect(videos.nth(1).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/1JBA71WN50Dz40CQce6cUPVEovs9jez5n/view?usp=sharing");
+  for (const image of await videos.locator("img").all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
+  }
 });
 
 for (const width of [375, 768, 1440]) {

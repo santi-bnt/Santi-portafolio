@@ -17,7 +17,6 @@ export type Project = {
   websiteUrl?: string;
   images: { src: string; alt: string; caption: string; sourceUrl: string; width?: number; height?: number; kind?: "render" | "photo" | "screenshot" | "diagram" | "illustration" | "reconstruction" }[];
   videos?: { title: string; description: string; url: string; thumbnail: string; alt: string; sourceUrl: string; width: number; height: number }[];
-  videoNotice?: string;
   highlights: string[];
   built: string[];
   architecture: ArchitectureNode[];
@@ -195,7 +194,10 @@ export const projects: Project[] = [
     categories: ["Embedded", "Hardware", "Robotics"],
     githubUrl: `${repo("Analysis-of-Control-Systems")}/tree/main/Project`,
     images: [{ src: "/images/webxr-motor-interaction.svg", alt: "Reconstructed WebXR motor-control view with a draggable target ball on a minus 180 to plus 180 degree rail, unavailable telemetry fields, Stop Motor and Reset buttons, and a controller ray", caption: "Reconstructed WebXR interaction based on the documented scene. Not a headset screenshot; telemetry is intentionally unavailable.", sourceUrl: file("Analysis-of-Control-Systems", "Project/quest3/src/escena.ts"), width: 1500, height: 1000, kind: "reconstruction" }],
-    videos: [{ title: "DC Motor Control with Meta Quest", description: "59 s · Real motor-control recording with the Meta Quest interface.", url: "/videos/dc-motor.mp4", thumbnail: "/images/dc-motor-video.jpg", alt: "Frame extracted from the original DC motor control recording, showing the motor and control interface", sourceUrl: "/videos/dc-motor.mp4", width: 960, height: 269 }],
+    videos: [
+      { title: "DC Motor Control with Meta Quest", description: "Original project recording · Google Drive.", url: "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing", thumbnail: "/images/dc-motor-video.jpg", alt: "Frame from the DC motor control recording, showing the motor and interface", sourceUrl: "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing", width: 960, height: 270 },
+      { title: "DC Motor Control — local recording", description: "59 s · Original MP4 hosted with the portfolio.", url: "/videos/dc-motor.mp4", thumbnail: "/images/dc-motor-video.jpg", alt: "Frame extracted from the original DC motor control recording, showing the motor and control interface", sourceUrl: "/videos/dc-motor.mp4", width: 960, height: 270 },
+    ],
     highlights: ["10 ms FreeRTOS control task with incremental-encoder feedback.", "BTS7960 PWM actuation and selectable P/PI/PID control.", "Remote setpoints, MQTT telemetry, and a WebXR client."],
     built: ["A periodic ESP32 control task with interrupt-based encoder counting and PWM output.", "Selectable P/PI/PID code, conditional integral anti-windup, and bounded output.", "Communication separated from control, with stop behavior on disconnect or expired commands."],
     architecture: [{ title: "Dashboard / WebXR", detail: "Setpoints · REST / WebSockets" }, { title: "API → MQTT → ESP32", detail: "Commands and telemetry" }, { title: "10 ms control loop", detail: "Encoder → controller → BTS7960" }],
@@ -257,7 +259,10 @@ export const projects: Project[] = [
     goal: "Connect mixed-reality player input with a physical machine, position feedback, and sensor-based game decisions.", status: "Integration & calibration", featured: false,
     technologies: ["C++", "Arduino", "ESP32", "ESP32-S3", "BLE", "UART", "PID"], categories: ["Robotics", "Embedded"], githubUrl: `${repo("Analysis-of-Control-Systems")}/tree/main/game`,
     images: [{ src: "/images/tic-cat-toe-vr.svg", alt: "Concept reconstruction of a Meta Quest tic-tac-toe interaction showing a virtual board, a schematic Cartesian carriage, a target cell and a controller ray", caption: "VR interaction reconstruction based on the repository. Game state and machine geometry are illustrative, not a screenshot or photograph of the actual setup.", sourceUrl: file("Analysis-of-Control-Systems", "game/README.md"), width: 1500, height: 1000, kind: "reconstruction" }],
-    videoNotice: "No original recording or verified video link was found in the local project files. This section will be updated when a source recording is available.",
+    videos: [
+      { title: "Tic-Cat-Toe · prueba 1", description: "1 min 29 s · Team recording of the Quest game and Cartesian robot.", url: "https://drive.google.com/file/d/1nqwA9axBqRkADD1vAZuHD0s31LBe4D8G/view?usp=sharing", thumbnail: "/images/tic-cat-toe-prueba1.jpg", alt: "Team testing Tic-Cat-Toe around the Cartesian robot while the virtual board is visible", sourceUrl: "https://drive.google.com/file/d/1nqwA9axBqRkADD1vAZuHD0s31LBe4D8G/view?usp=sharing", width: 960, height: 269 },
+      { title: "Tic-Cat-Toe · Video funcionando", description: "4 min 29 s · Quest capture of the working game and team demonstration.", url: "https://drive.google.com/file/d/1JBA71WN50Dz40CQce6cUPVEovs9jez5n/view?usp=sharing", thumbnail: "/images/tic-cat-toe-funcionando.jpg", alt: "Stereo Meta Quest capture of the Tic-Cat-Toe game during a team demonstration", sourceUrl: "https://drive.google.com/file/d/1JBA71WN50Dz40CQce6cUPVEovs9jez5n/view?usp=sharing", width: 960, height: 540 },
+    ],
     highlights: ["BLE input and state exchange with ESP32-S3.", "UART axis coordination, encoder feedback, and homing firmware."],
     built: ["Current Arduino firmware for both axes, with UART coordination and homing.", "BLE game state/command protocol and LDR cell detection.", "Encoder-based PID control adapted to Cartesian positions."],
     architecture: [{ title: "Meta Quest", detail: "Player input and game state" }, { title: "BLE → ESP32-S3", detail: "Game · Y axis · LDRs" }, { title: "UART → ESP32", detail: "X axis · encoder feedback" }],
