@@ -16,7 +16,7 @@ export type Project = {
   githubUrl?: string;
   demoUrl?: string;
   websiteUrl?: string;
-  images: { src: string; alt: string; caption: string; sourceUrl: string; width?: number; height?: number; kind?: "render" | "photo" | "screenshot" | "diagram" | "illustration" | "reconstruction" }[];
+  images: { src: string; alt: string; caption: string; sourceUrl: string; cardLabel?: string; width?: number; height?: number; kind?: "render" | "photo" | "screenshot" | "diagram" | "illustration" | "reconstruction" }[];
   videos?: { title: string; description: string; url: string; thumbnail: string; alt: string; sourceUrl: string; width: number; height: number; localVideo?: string }[];
   highlights: string[];
   built: string[];
@@ -173,7 +173,10 @@ export const projects: Project[] = [
     technologies: ["Python", "Raspberry Pi", "Flask", "MySQL", "Chart.js", "I2C", "GPIO"],
     categories: ["Embedded", "Software"],
     githubUrl: repo("raspberrypi-air-quality-monitor"),
-    images: [{ src: "/images/skiliair-system.svg", alt: "Illustrated SkiliAir system with airborne dust, an analog sensor and ADC, a generic Raspberry Pi board, LCD, indicator outputs, and a ventilation fan", caption: "Concept illustration", sourceUrl: file("raspberrypi-air-quality-monitor", "app.py"), width: 1500, height: 1000, kind: "illustration" }],
+    images: [
+      { src: "/images/skiliair-enclosure.webp", alt: "Closed octagonal SkiliAir enclosure with a front LCD and a visible ventilation fan beneath the grille", caption: "Enclosure Design", cardLabel: "Enclosure visualization", sourceUrl: file("raspberrypi-air-quality-monitor", "README.md"), width: 1226, height: 1283, kind: "reconstruction" },
+      { src: "/images/skiliair-internal-hardware.webp", alt: "Original SkiliAir prototype photograph showing internal electronics, jumper wiring, and the LCD assembly", caption: "Internal Hardware", sourceUrl: file("raspberrypi-air-quality-monitor", "README.md"), width: 977, height: 1021, kind: "photo" },
+    ],
     highlights: ["Sensor acquisition through an I2C ADC and Flask data endpoints.", "MySQL reading history and live Chart.js visualization.", "LCD status plus threshold-based LED, buzzer, and fan control."],
     built: ["Python sensor acquisition and dust-concentration calculation using an I2C ADC.", "Flask endpoints for current readings, history, and manual fan/buzzer control.", "MySQL logging threads, a 16×2 LCD driver, and threshold-driven GPIO outputs."],
     architecture: [{ title: "Sensor → I2C ADC", detail: "Voltage and dust acquisition" }, { title: "Raspberry Pi / Flask", detail: "GPIO control · LCD · REST" }, { title: "MySQL + Chart.js", detail: "Historical readings · visualization" }],

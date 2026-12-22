@@ -75,21 +75,43 @@ test("Radar UI cover and MATT source-interface material stay attributed", async 
   }
 });
 
-test("VR reconstructions and SkiliAir hardware illustration load with explicit provenance", async ({ page }) => {
+test("SkiliAir enclosure and internal hardware images load and enlarge without cropping", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const [slug, asset] of [["skiliair", "skiliair-system.svg"], ["dc-motor-control", "webxr-motor-interaction.svg"], ["tic-cat-toe", "tic-cat-toe-vr.svg"]]) {
-      await page.goto(`/projects/${slug}`);
-      const media = page.locator(".detail-image");
-      await media.scrollIntoViewIfNeeded();
-      await expect(media.locator("img")).toHaveAttribute("src", new RegExp(asset));
-      await expect.poll(() => media.locator("img").evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
-      await expect(media.locator("figcaption")).toContainText(/illustrat|reconstruct/i);
-      await expect(media.locator("a")).toHaveAttribute("href", /^https:\/\/github.com\/santi-bnt\//);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      await page.screenshot({ path: `test-results/${slug}-visual-${width}.png` });
+    await page.goto("/");
+    const card = page.locator('[data-project-card="skiliair"]');
+    await expect(card.locator("img")).toHaveAttribute("src", /skiliair-enclosure\.webp/);
+    await expect(card.locator(".small-project-media-label")).toHaveText("Enclosure visualization");
+    await card.locator(".small-project-heading a").click();
+    await expect(page).toHaveURL(/\/projects\/skiliair$/);
+    const media = page.locator(".detail-image");
+    await expect(media).toHaveCount(2);
+    await expect(media.nth(0).locator("figcaption")).toContainText("Enclosure Design");
+    await expect(media.nth(1).locator("figcaption")).toContainText("Internal Hardware");
+    for (const [index, asset] of ["skiliair-enclosure.webp", "skiliair-internal-hardware.webp"].entries()) {
+      const figure = media.nth(index);
+      await figure.scrollIntoViewIfNeeded();
+      const image = figure.locator("img");
+      await expect(image).toHaveAttribute("src", new RegExp(asset));
+      await expect.poll(() => image.evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
+      await figure.getByRole("button", { name: /Enlarge image/ }).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator("img")).toHaveAttribute("src", new RegExp(asset));
+      await dialog.getByRole("button", { name: "Close enlarged image" }).click();
+      await expect(dialog).toHaveCount(0);
     }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: `test-results/skiliair-visual-${width}.png` });
+  }
+  for (const [slug, asset] of [["dc-motor-control", "webxr-motor-interaction.svg"], ["tic-cat-toe", "tic-cat-toe-vr.svg"]]) {
+    await page.goto(`/projects/${slug}`);
+    const media = page.locator(".detail-image").first();
+    await media.scrollIntoViewIfNeeded();
+    await expect(media.locator("img")).toHaveAttribute("src", new RegExp(asset));
+    await expect(media.locator("figcaption")).toContainText(/illustrat|reconstruct/i);
+    await expect(media.locator("a")).toHaveAttribute("href", /^https:\/\/github.com\/santi-bnt\//);
   }
 });
 

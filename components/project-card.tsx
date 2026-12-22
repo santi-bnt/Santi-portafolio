@@ -19,6 +19,6 @@ export function ProjectCard({ project }: { project: Project }) {
       <ul className="small-project-highlights" aria-label="Technical highlights">{project.highlights.slice(0, 3).map(point => <li key={point}>{point}</li>)}</ul>
       <div className="small-project-links"><Link className="text-link" href={`/projects/${project.slug}`}>Project details<Arrow /></Link>{project.videos?.length ? <Link href={`/projects/${project.slug}#demonstrations`}>Video<Arrow diagonal /></Link> : null}{project.demoUrl && <ExternalLink href={project.demoUrl}>Demo</ExternalLink>}{project.websiteUrl && <ExternalLink href={project.websiteUrl}>Website</ExternalLink>}{project.githubUrl && <ExternalLink href={project.githubUrl}>GitHub</ExternalLink>}</div>
     </div>
-    <span className="small-project-media-label">{mediaLabel[image?.kind || "diagram"]}</span>
+    <span className="small-project-media-label">{image?.cardLabel || mediaLabel[image?.kind || "diagram"]}</span>
   </article>;
 }
