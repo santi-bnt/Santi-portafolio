@@ -200,6 +200,12 @@ test("illustrated MATT and FPGA covers preserve their reference material", async
       const cover = page.locator(`.small-project-media:has(img[src*="${asset}"])`);
       await cover.scrollIntoViewIfNeeded();
       await expect(cover.locator("img")).toHaveCSS("object-fit", "contain");
+      const ratio = await cover.locator("img").evaluate(element => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.width / bounds.height;
+      });
+      expect(ratio).toBeGreaterThan(1.74);
+      expect(ratio).toBeLessThan(1.81);
       await expect.poll(() => cover.locator("img").evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({ path: `test-results/${asset}-${width}.png` });

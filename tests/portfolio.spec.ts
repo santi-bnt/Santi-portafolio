@@ -204,6 +204,7 @@ test("Remote PC concept art is labeled and project grid centers partial rows at 
   for (const viewport of [
     { width: 1440, height: 1100, columns: 3 },
     { width: 900, height: 1100, columns: 2 },
+    { width: 768, height: 1100, columns: 2 },
     { width: 375, height: 1100, columns: 1 },
   ]) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -219,7 +220,9 @@ test("Remote PC concept art is labeled and project grid centers partial rows at 
       const children = [...element.children] as HTMLElement[];
       return {
         cardWidthRatio: (children[0].getBoundingClientRect().width / element.getBoundingClientRect().width),
+        allCardWidthsMatch: children.every(card => Math.abs(card.getBoundingClientRect().width - children[0].getBoundingClientRect().width) < 1),
         count: children.length,
+        gridBackground: getComputedStyle(element).backgroundColor,
         remainderThree: Number(element.getAttribute("data-remainder-three")),
         remainderTwo: Number(element.getAttribute("data-remainder-two")),
         lastStart: getComputedStyle(children.at(-1)!).gridColumnStart,
@@ -228,6 +231,14 @@ test("Remote PC concept art is labeled and project grid centers partial rows at 
     });
     expect(layout.cardWidthRatio, JSON.stringify({ viewport, layout })).toBeGreaterThan(1 / viewport.columns - 0.03);
     expect(layout.cardWidthRatio).toBeLessThan(1 / viewport.columns + 0.03);
+    expect(layout.allCardWidthsMatch).toBe(true);
+    expect(layout.gridBackground).toBe("rgba(0, 0, 0, 0)");
+    const coverRatios = await page.locator(".small-project-media img").evaluateAll(images => images.map(image => {
+      const bounds = image.getBoundingClientRect();
+      return bounds.width / bounds.height;
+    }));
+    for (const ratio of coverRatios) expect(ratio).toBeGreaterThan(1.74);
+    for (const ratio of coverRatios) expect(ratio).toBeLessThan(1.81);
     if (viewport.width >= 1024 && layout.remainderThree === 1) expect(layout.lastStart).toBe("3");
     if (viewport.width >= 1024 && layout.remainderThree === 2) {
       expect(layout.penultimateStart).toBe("2");
@@ -242,7 +253,7 @@ test("Remote PC concept art is labeled and project grid centers partial rows at 
 
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto("/projects/remote-pc");
-  const detailImage = page.getByRole("img", { name: /Conceptual technical illustration/ });
+  const detailImage = page.getByRole("img", { name: /Original conceptual illustration/ });
   await detailImage.scrollIntoViewIfNeeded();
   await expect(detailImage).toBeVisible();
   await expect.poll(() => detailImage.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
