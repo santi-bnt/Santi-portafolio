@@ -1,21 +1,31 @@
 import { expect, test } from "@playwright/test";
 import { projects } from "../data/projects";
 
-test("DC motor detail links the original Drive and local recordings", async ({ page }) => {
+test("DC motor detail uses one local player with a Drive alternative after Overview", async ({ page }) => {
   await page.goto("/projects/dc-motor-control");
   await expect(page.getByRole("heading", { name: "Video Demonstrations" })).toBeVisible();
   const video = page.locator(".project-video-card");
-  await expect(video).toHaveCount(2);
-  await expect(video.nth(0)).toContainText("DC Motor Control with Meta Quest");
-  await expect(video.nth(0).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing");
-  await expect(video.nth(1).locator("a")).toHaveAttribute("href", "/videos/dc-motor.mp4");
-  await expect(video.nth(1)).toContainText("59 s");
-  const thumbnail = video.nth(1).locator("img");
-  await expect(thumbnail).toHaveAttribute("src", /dc-motor-video/);
-  const thumbnailResponse = await page.request.get(new URL((await thumbnail.getAttribute("src"))!, page.url()).toString());
-  expect(thumbnailResponse.status()).toBe(200);
-  await thumbnail.scrollIntoViewIfNeeded();
-  await expect.poll(() => thumbnail.evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true);
+  await expect(video).toHaveCount(1);
+  await expect(video).toContainText("DC Motor Control with Meta Quest");
+  await expect(video.locator("video")).toHaveAttribute("preload", "none");
+  await expect(video.locator("video source")).toHaveAttribute("src", "/videos/dc-motor.mp4");
+  await expect(video.locator("video")).toHaveAttribute("poster", "/images/dc-motor-video.jpg");
+  await expect(video.getByRole("link", { name: "Google Drive alternative" })).toHaveAttribute("href", "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing");
+  expect(await page.locator("#overview").evaluate(element => element.parentElement?.nextElementSibling?.getAttribute("aria-labelledby"))).toBe("demonstrations");
+  await expect(video.locator(".eyebrow")).toHaveCount(0);
+});
+
+test("video demonstrations follow Overview and use clean UTF-8 icons on mobile and desktop", async ({ page }) => {
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const slug of ["dc-motor-control", "tic-cat-toe"]) {
+      await page.goto(`/projects/${slug}`);
+      expect(await page.locator("#overview").evaluate(element => element.parentElement?.nextElementSibling?.getAttribute("aria-labelledby"))).toBe("demonstrations");
+      expect(await page.locator("main").innerText()).not.toMatch(/Ã|Â|â(?:†|–|€)/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await expect(page.locator("#demonstrations")).toBeVisible();
+    }
+  }
 });
 
 test("Tic-Cat-Toe detail shows both real team video demonstrations", async ({ page }) => {

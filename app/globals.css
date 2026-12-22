@@ -653,4 +653,15 @@ body::after { display: none; }
 
 .small-project-caption { padding: 7px 13px 0; color: var(--muted); font: 9px/1.55 Consolas, monospace; }
 
+.project-video-grid:has(.project-video-player) { grid-template-columns: minmax(0, 1fr); }
+.project-video-player { display: block; width: 100%; aspect-ratio: 16 / 9; background: #07111f; object-fit: contain; }
+.project-video-card > .project-video-copy { padding: 16px; }
+.project-video-alternative { display: inline-flex; align-items: center; gap: 7px; width: fit-content; color: var(--accent); font-size: 12px; }
+.project-video-link { position: relative; grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0; }
+.project-video-link > svg { display: none; }
+.project-video-thumb { border-radius: 0; aspect-ratio: 16 / 9; }
+.project-video-thumb img { object-fit: contain; }
+.project-video-link .project-video-copy { padding: 16px; }
+.project-video-play { width: 42px; height: 42px; padding: 0; }
+
 @media (max-width: 767px) { .nav-shell { min-height: 50px; } .nav-links a[href*="skills"], .nav-links a[href*="about"] { display: none; } .hero { padding-top: 13px; padding-bottom: 2px; } .hero-main > .eyebrow { margin-bottom: 5px; font-size: 9px; } .hero h1 { font-size: clamp(27px, 7.3vw, 34px); } .hero-title { margin-top: 5px; font-size: 11px; } .hero-meta-line { margin-top: 2px; font-size: 9px; } .hero-statement { margin-top: 6px; font-size: 12px; } .hero-actions { margin-top: 7px; } .hero-actions .button { min-height: 30px; padding: 5px 8px; } .projects-section { padding-top: 12px; } .projects-section .section-heading { margin-bottom: 9px; } .projects-section .section-heading h2 { margin-top: 3px; } .project-filter { padding-bottom: 7px; } }
