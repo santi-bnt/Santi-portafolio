@@ -10,13 +10,14 @@ export type Project = {
   goal: string;
   status: string;
   featured: boolean;
+  presentationRank: number;
   technologies: string[];
   categories: Category[];
   githubUrl?: string;
   demoUrl?: string;
   websiteUrl?: string;
   images: { src: string; alt: string; caption: string; sourceUrl: string; width?: number; height?: number; kind?: "render" | "photo" | "screenshot" | "diagram" | "illustration" | "reconstruction" }[];
-  videos?: { title: string; description: string; url: string; thumbnail: string; alt: string; sourceUrl: string; width: number; height: number }[];
+  videos?: { title: string; description: string; url: string; thumbnail: string; alt: string; sourceUrl: string; width: number; height: number; localVideo?: string }[];
   highlights: string[];
   built: string[];
   architecture: ArchitectureNode[];
@@ -31,6 +32,7 @@ const file = (name: string, path: string) => `${repo(name)}/blob/main/${path}`;
 export const projects: Project[] = [
   {
     slug: "internship-radar",
+    presentationRank: 1,
     name: "Internship Radar",
     eyebrow: "Personal full stack software project",
     shortDescription: "An explainable platform for internship discovery, application tracking, and tailored resumes.",
@@ -59,6 +61,7 @@ export const projects: Project[] = [
   },
   {
     slug: "cuty",
+    presentationRank: 2,
     name: "C.U.T.Y. \u2014 Companion Unit That Yaps",
     eyebrow: "Team robotics project \u2014 integrated hardware demonstration",
     shortDescription: "A completed team robotics project combining Raspberry Pi 5, STM32F401 motion firmware, camera-based face tracking, Gemini Live, and an animated touchscreen face.",
@@ -127,6 +130,7 @@ export const projects: Project[] = [
   },
   {
     slug: "tuki",
+    presentationRank: 3,
     name: "TUKI",
     eyebrow: "Five-Finger Robotic Hand & Digital Twin",
     shortDescription: "A five-finger robotic-hand project combining a web digital twin, camera tracking, signal filtering, and embedded control firmware.",
@@ -163,6 +167,7 @@ export const projects: Project[] = [
   },
   {
     slug: "skiliair",
+    presentationRank: 4,
     name: "SkiliAir",
     eyebrow: "Sensor acquisition & connected hardware",
     shortDescription: "A Raspberry Pi air-quality monitor with persistent logging and a live web dashboard.",
@@ -183,6 +188,7 @@ export const projects: Project[] = [
   },
   {
     slug: "dc-motor-control",
+    presentationRank: 5,
     name: "DC Motor Position Control",
     eyebrow: "Real-time embedded control · WebXR interface",
     shortDescription: "Encoder feedback and a 10 ms ESP32 control loop, connected to remote setpoints and telemetry.",
@@ -194,10 +200,7 @@ export const projects: Project[] = [
     categories: ["Embedded", "Hardware", "Robotics"],
     githubUrl: `${repo("Analysis-of-Control-Systems")}/tree/main/Project`,
     images: [{ src: "/images/webxr-motor-interaction.svg", alt: "Reconstructed WebXR motor-control view with a draggable target ball on a minus 180 to plus 180 degree rail, unavailable telemetry fields, Stop Motor and Reset buttons, and a controller ray", caption: "Reconstructed WebXR interaction based on the documented scene. Not a headset screenshot; telemetry is intentionally unavailable.", sourceUrl: file("Analysis-of-Control-Systems", "Project/quest3/src/escena.ts"), width: 1500, height: 1000, kind: "reconstruction" }],
-    videos: [
-      { title: "DC Motor Control with Meta Quest", description: "Original project recording · Google Drive.", url: "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing", thumbnail: "/images/dc-motor-video.jpg", alt: "Frame from the DC motor control recording, showing the motor and interface", sourceUrl: "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing", width: 960, height: 270 },
-      { title: "DC Motor Control — local recording", description: "59 s · Original MP4 hosted with the portfolio.", url: "/videos/dc-motor.mp4", thumbnail: "/images/dc-motor-video.jpg", alt: "Frame extracted from the original DC motor control recording, showing the motor and control interface", sourceUrl: "/videos/dc-motor.mp4", width: 960, height: 270 },
-    ],
+    videos: [{ title: "DC Motor Control with Meta Quest", description: "59 s · Original MP4 hosted with the portfolio.", url: "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing", thumbnail: "/images/dc-motor-video.jpg", alt: "Frame from the DC motor control recording, showing the motor and interface", sourceUrl: "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing", width: 960, height: 270, localVideo: "/videos/dc-motor.mp4" }],
     highlights: ["10 ms FreeRTOS control task with incremental-encoder feedback.", "BTS7960 PWM actuation and selectable P/PI/PID control.", "Remote setpoints, MQTT telemetry, and a WebXR client."],
     built: ["A periodic ESP32 control task with interrupt-based encoder counting and PWM output.", "Selectable P/PI/PID code, conditional integral anti-windup, and bounded output.", "Communication separated from control, with stop behavior on disconnect or expired commands."],
     architecture: [{ title: "Dashboard / WebXR", detail: "Setpoints · REST / WebSockets" }, { title: "API → MQTT → ESP32", detail: "Commands and telemetry" }, { title: "10 ms control loop", detail: "Encoder → controller → BTS7960" }],
@@ -207,6 +210,7 @@ export const projects: Project[] = [
   },
   {
     slug: "satzivo",
+    presentationRank: 6,
     name: "satzivo",
     eyebrow: "Full-stack German learning platform",
     shortDescription: "Goethe A2 practice, spaced-repetition flashcards, and cloud-synced study progress.",
@@ -236,7 +240,8 @@ export const projects: Project[] = [
     sources: [{ label: "Project overview and feature boundaries", url: file("satzivo", "README.md") }, { label: "Cloud authentication and study API", url: file("satzivo", "server/cloud/study.js") }, { label: "PostgreSQL schema and RLS policies", url: file("satzivo", "supabase/migrations/202611080001_initial_private_data.sql") }, { label: "Dictionary inventory and coverage", url: file("satzivo", "reports/dictionary-coverage.json") }, { label: "Repository verification report", url: file("satzivo", "docs/verification.md") }],
   },
   {
-    slug: "fpga-digital-design", name: "FPGA Digital Design & Simulation", eyebrow: "RTL & verification",
+    slug: "fpga-digital-design",
+    presentationRank: 7, name: "FPGA Digital Design & Simulation", eyebrow: "RTL & verification",
     shortDescription: "Verilog modules, UART communication, testbenches, and accelerometer-based digital designs.",
     description: "A collection of digital-design coursework with combinational and sequential logic, finite state machines, UART, PWM, VGA, and accelerometer integration targeting Intel MAX 10 / DE10-Lite.",
     goal: "Connect RTL design with simulation and FPGA-oriented system integration.", status: "Source & simulation artifacts", featured: false,
@@ -253,15 +258,16 @@ export const projects: Project[] = [
     sources: [{ label: "Repository overview", url: file("Verilog", "README.md") }, { label: "UART design and simulation", url: file("Verilog", "Practices/Practice_6_UART/README.md") }],
   },
   {
-    slug: "tic-cat-toe", name: "Tic-Cat-Toe Cartesian Robot", eyebrow: "Meta Quest & physical interaction",
+    slug: "tic-cat-toe",
+    presentationRank: 8, name: "Tic-Cat-Toe Cartesian Robot", eyebrow: "Meta Quest & physical interaction",
     shortDescription: "A Meta Quest game connected to a two-axis Cartesian machine over BLE and UART.",
     description: "A team Cartesian robot and Meta Quest game connecting ESP32-S3 game/axis control with an ESP32 X-axis controller. The repository credits upstream Quest application work; this portfolio does not claim sole authorship of the game or its assets.",
     goal: "Connect mixed-reality player input with a physical machine, position feedback, and sensor-based game decisions.", status: "Integration & calibration", featured: false,
     technologies: ["C++", "Arduino", "ESP32", "ESP32-S3", "BLE", "UART", "PID"], categories: ["Robotics", "Embedded"], githubUrl: `${repo("Analysis-of-Control-Systems")}/tree/main/game`,
     images: [{ src: "/images/tic-cat-toe-vr.svg", alt: "Concept reconstruction of a Meta Quest tic-tac-toe interaction showing a virtual board, a schematic Cartesian carriage, a target cell and a controller ray", caption: "VR interaction reconstruction based on the repository. Game state and machine geometry are illustrative, not a screenshot or photograph of the actual setup.", sourceUrl: file("Analysis-of-Control-Systems", "game/README.md"), width: 1500, height: 1000, kind: "reconstruction" }],
     videos: [
-      { title: "Tic-Cat-Toe · prueba 1", description: "1 min 29 s · Team recording of the Quest game and Cartesian robot.", url: "https://drive.google.com/file/d/1nqwA9axBqRkADD1vAZuHD0s31LBe4D8G/view?usp=sharing", thumbnail: "/images/tic-cat-toe-prueba1.jpg", alt: "Team testing Tic-Cat-Toe around the Cartesian robot while the virtual board is visible", sourceUrl: "https://drive.google.com/file/d/1nqwA9axBqRkADD1vAZuHD0s31LBe4D8G/view?usp=sharing", width: 960, height: 269 },
-      { title: "Tic-Cat-Toe · Video funcionando", description: "4 min 29 s · Quest capture of the working game and team demonstration.", url: "https://drive.google.com/file/d/1JBA71WN50Dz40CQce6cUPVEovs9jez5n/view?usp=sharing", thumbnail: "/images/tic-cat-toe-funcionando.jpg", alt: "Stereo Meta Quest capture of the Tic-Cat-Toe game during a team demonstration", sourceUrl: "https://drive.google.com/file/d/1JBA71WN50Dz40CQce6cUPVEovs9jez5n/view?usp=sharing", width: 960, height: 540 },
+      { title: "Initial Hardware Integration Test", description: "1 min 29 s · Team test of the Meta Quest gameplay and Cartesian robot.", url: "https://drive.google.com/file/d/1nqwA9axBqRkADD1vAZuHD0s31LBe4D8G/view?usp=sharing", thumbnail: "/images/tic-cat-toe-prueba1.jpg", alt: "Team testing Tic-Cat-Toe around the Cartesian robot while the virtual board is visible", sourceUrl: "https://drive.google.com/file/d/1nqwA9axBqRkADD1vAZuHD0s31LBe4D8G/view?usp=sharing", width: 960, height: 269 },
+      { title: "Mixed Reality Gameplay Demonstration", description: "4 min 29 s · Stereo Quest capture of the working game during a team demonstration.", url: "https://drive.google.com/file/d/1JBA71WN50Dz40CQce6cUPVEovs9jez5n/view?usp=sharing", thumbnail: "/images/tic-cat-toe-funcionando.jpg", alt: "Stereo Meta Quest capture of the Tic-Cat-Toe game during a team demonstration", sourceUrl: "https://drive.google.com/file/d/1JBA71WN50Dz40CQce6cUPVEovs9jez5n/view?usp=sharing", width: 960, height: 540 },
     ],
     highlights: ["BLE input and state exchange with ESP32-S3.", "UART axis coordination, encoder feedback, and homing firmware."],
     built: ["Current Arduino firmware for both axes, with UART coordination and homing.", "BLE game state/command protocol and LDR cell detection.", "Encoder-based PID control adapted to Cartesian positions."],
@@ -271,7 +277,8 @@ export const projects: Project[] = [
     sources: [{ label: "System, calibration limits, and upstream credits", url: file("Analysis-of-Control-Systems", "game/README.md") }],
   },
   {
-    slug: "matt", name: "MATT Writing Robot", eyebrow: "Web-controlled embedded prototype",
+    slug: "matt",
+    presentationRank: 9, name: "MATT Writing Robot", eyebrow: "Web-controlled embedded prototype",
     shortDescription: "A web-to-hardware command path using Firebase, ESP32, UART, and FRDM-KL25Z.",
     description: "An educational team prototype for whiteboard interaction. Its source connects a web command layer and Firebase to ESP32 firmware and a FRDM-KL25Z controller over UART.",
     goal: "Coordinate a remote interface, wireless communication, and low-level writing-robot control across microcontrollers.", status: "Prototype in development", featured: false,
@@ -289,6 +296,7 @@ export const projects: Project[] = [
   },
   {
     slug: "remote-pc",
+    presentationRank: 10,
     name: "Remote PC",
     eyebrow: "Secure IoT & embedded systems project",
     shortDescription: "A staged remote power-control system connecting an ESP32, a protected web API, MQTT/TLS, and a calibrated servo.",

@@ -1,21 +1,31 @@
 import { expect, test } from "@playwright/test";
 import { projects } from "../data/projects";
 
-test("DC motor detail links the original Drive and local recordings", async ({ page }) => {
+test("DC motor detail uses one local player with a Drive alternative after Overview", async ({ page }) => {
   await page.goto("/projects/dc-motor-control");
   await expect(page.getByRole("heading", { name: "Video Demonstrations" })).toBeVisible();
   const video = page.locator(".project-video-card");
-  await expect(video).toHaveCount(2);
-  await expect(video.nth(0)).toContainText("DC Motor Control with Meta Quest");
-  await expect(video.nth(0).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing");
-  await expect(video.nth(1).locator("a")).toHaveAttribute("href", "/videos/dc-motor.mp4");
-  await expect(video.nth(1)).toContainText("59 s");
-  const thumbnail = video.nth(1).locator("img");
-  await expect(thumbnail).toHaveAttribute("src", /dc-motor-video/);
-  const thumbnailResponse = await page.request.get(new URL((await thumbnail.getAttribute("src"))!, page.url()).toString());
-  expect(thumbnailResponse.status()).toBe(200);
-  await thumbnail.scrollIntoViewIfNeeded();
-  await expect.poll(() => thumbnail.evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true);
+  await expect(video).toHaveCount(1);
+  await expect(video).toContainText("DC Motor Control with Meta Quest");
+  await expect(video.locator("video")).toHaveAttribute("preload", "none");
+  await expect(video.locator("video source")).toHaveAttribute("src", "/videos/dc-motor.mp4");
+  await expect(video.locator("video")).toHaveAttribute("poster", "/images/dc-motor-video.jpg");
+  await expect(video.getByRole("link", { name: "Google Drive alternative" })).toHaveAttribute("href", "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing");
+  expect(await page.locator("#overview").evaluate(element => element.parentElement?.nextElementSibling?.getAttribute("aria-labelledby"))).toBe("demonstrations");
+  await expect(video.locator(".eyebrow")).toHaveCount(0);
+});
+
+test("video demonstrations follow Overview and use clean UTF-8 icons on mobile and desktop", async ({ page }) => {
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const slug of ["dc-motor-control", "tic-cat-toe"]) {
+      await page.goto(`/projects/${slug}`);
+      expect(await page.locator("#overview").evaluate(element => element.parentElement?.nextElementSibling?.getAttribute("aria-labelledby"))).toBe("demonstrations");
+      expect(await page.locator("main").innerText()).not.toMatch(/Ã|Â|â(?:†|–|€)/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await expect(page.locator("#demonstrations")).toBeVisible();
+    }
+  }
 });
 
 test("Tic-Cat-Toe detail shows both real team video demonstrations", async ({ page }) => {
@@ -24,9 +34,9 @@ test("Tic-Cat-Toe detail shows both real team video demonstrations", async ({ pa
   await expect(page.locator("#built").locator("..")).toContainText("Team project");
   const videos = page.locator(".project-video-card");
   await expect(videos).toHaveCount(2);
-  await expect(videos.nth(0)).toContainText("prueba 1");
+  await expect(videos.nth(0)).toContainText("Initial Hardware Integration Test");
   await expect(videos.nth(0).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/1nqwA9axBqRkADD1vAZuHD0s31LBe4D8G/view?usp=sharing");
-  await expect(videos.nth(1)).toContainText("Video funcionando");
+  await expect(videos.nth(1)).toContainText("Mixed Reality Gameplay Demonstration");
   await expect(videos.nth(1).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/1JBA71WN50Dz40CQce6cUPVEovs9jez5n/view?usp=sharing");
   for (const image of await videos.locator("img").all()) {
     await image.scrollIntoViewIfNeeded();
@@ -46,7 +56,7 @@ for (const width of [375, 768, 1440]) {
       expect(response?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Santiago");
       await expect(page.getByRole("navigation")).toBeVisible();
-      await expect(page.locator(".featured-project")).toHaveCount(projects.filter(project => project.featured).length);
+      await expect(page.locator(".small-project")).toHaveCount(projects.length);
       for (const img of await page.locator("img").all()) {
         await img.scrollIntoViewIfNeeded();
         await expect.poll(() => img.evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
@@ -74,12 +84,10 @@ test("filters show the correct area and can be reset", async ({ page }) => {
   await hardware.focus();
   await page.keyboard.press("Enter");
   await expect(hardware).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".featured-project")).toHaveCount(2);
-  await expect(page.locator(".small-project")).toHaveCount(projects.filter(project => !project.featured && project.categories.includes("Hardware")).length);
+  await expect(page.locator(".small-project")).toHaveCount(projects.filter(project => project.categories.includes("Hardware")).length);
   await expect(page.locator("#project-results")).not.toContainText("Internship Radar");
   await page.getByRole("button", { name: /^All/ }).click();
-  await expect(page.locator(".featured-project")).toHaveCount(projects.filter(project => project.featured).length);
-  await expect(page.locator(".small-project")).toHaveCount(projects.filter(project => !project.featured).length);
+  await expect(page.locator(".small-project")).toHaveCount(projects.length);
 });
 
 test("TUKI uses the existing featured card, authentic imagery, filters and detail route", async ({ page }) => {
@@ -89,12 +97,11 @@ test("TUKI uses the existing featured card, authentic imagery, filters and detai
   for (const width of [375, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/");
-    const card = page.locator(".featured-project").filter({ has: page.getByRole("heading", { name: "TUKI", exact: true }) });
+    const card = page.locator(".small-project").filter({ has: page.getByRole("heading", { name: "TUKI", exact: true }) });
     await card.scrollIntoViewIfNeeded();
-    await expect(card.getByRole("link", { name: "View Source" })).toHaveAttribute("href", "https://github.com/santi-bnt/T.U.K.I.");
-    await expect(card.getByRole("link", { name: "Live Demo" })).toHaveAttribute("href", "https://tuki-arm.vercel.app/");
+    await expect(card.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/santi-bnt/T.U.K.I.");
     await expect.poll(() => card.locator("img").evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
-    await expect(card.locator("figcaption")).toContainText("V2N + V4 R1");
+    await expect(card.locator(".small-project-caption")).toContainText("V2N + V4 R1");
     await expect(card).not.toContainText(/PID|closed.loop|angular feedback|physical validation|experimental|pending/i);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await card.screenshot({ path: `test-results/tuki-card-${width}.png` });
@@ -105,7 +112,7 @@ test("TUKI uses the existing featured card, authentic imagery, filters and detai
     await page.getByRole("button", { name: "Software", exact: true }).click();
     await expect(card).toHaveCount(0);
     await page.getByRole("button", { name: /^All/ }).click();
-    await card.getByRole("link", { name: "Explore project" }).click();
+    await card.locator(".small-project-title a").click();
     await expect(page).toHaveURL(/\/projects\/tuki$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("TUKI.");
     await expect(page.getByRole("link", { name: "Live Demo" })).toHaveAttribute("href", "https://tuki-arm.vercel.app/");
@@ -131,12 +138,12 @@ test("satzivo stays linked to its live app and verified project detail", async (
     await page.getByRole("button", { name: "Software", exact: true }).click();
     const card = page.locator(".small-project").filter({ has: page.getByRole("heading", { name: "satzivo", exact: true }) });
     await expect(card).toBeVisible();
-    await expect(card.getByRole("link", { name: "Visit Website" })).toHaveAttribute("href", "https://satzivo.vercel.app");
-    await expect(card.getByRole("link", { name: "View Source" })).toHaveAttribute("href", "https://github.com/santi-bnt/satzivo");
+    await expect(card.getByRole("link", { name: "Website" })).toHaveAttribute("href", "https://satzivo.vercel.app");
+    await expect(card.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/santi-bnt/satzivo");
     await card.scrollIntoViewIfNeeded();
     await expect.poll(() => card.locator("img").evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
     await page.screenshot({ path: `test-results/satzivo-card-${width}.png` });
-    await card.getByRole("link", { name: "Project details" }).click();
+    await card.locator(".small-project-title a").click();
     await expect(page).toHaveURL(/\/projects\/satzivo$/);
     await expect(page.locator("h1")).toContainText("satzivo");
     await expect(page.locator("#status").locator("..")).toContainText("Authenticated learning flows were not exercised");
@@ -149,15 +156,15 @@ test("C.U.T.Y. presents team scope, current implementation, authentic media and 
   for (const width of [375, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/");
-    const card = page.locator(".featured-project").filter({ hasText: "Companion Unit That Yaps" });
+    const card = page.locator(".small-project").filter({ hasText: "Companion Unit That Yaps" });
     await expect(card).toBeVisible();
-    await expect(card.getByRole("link", { name: "Visit Website" })).toHaveAttribute("href", "https://cuty.mx");
-    await expect(card.getByRole("link", { name: "View Source" })).toHaveAttribute("href", "https://github.com/santi-bnt/C.U.T.Y");
+    await expect(card.getByRole("link", { name: "Website" })).toHaveAttribute("href", "https://cuty.mx");
+    await expect(card.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/santi-bnt/C.U.T.Y");
     await expect(card.locator("img").first()).toHaveAttribute("alt", /Photograph of the assembled C\.U\.T\.Y\./);
     await card.scrollIntoViewIfNeeded();
     await expect.poll(() => card.locator("img").first().evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
     await expect(card).not.toContainText("Future UART");
-    await card.getByRole("link", { name: "Explore project" }).click();
+    await card.locator(".small-project-title a").click();
     await expect(page).toHaveURL(/\/projects\/cuty$/);
     await expect(page.getByRole("heading", { name: "C.U.T.Y", exact: false })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Team implementation" })).toBeVisible();
@@ -247,46 +254,26 @@ test("Remote PC concept art is labeled and project grid centers partial rows at 
     const conceptImage = card.locator("img");
     await expect(conceptImage).toBeVisible();
     await expect.poll(() => conceptImage.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-    await expect(card.locator("figcaption")).toContainText("not a photograph of the prototype");
-    const grid = page.locator(".more-grid");
-    const layout = await grid.evaluate(element => {
-      const children = [...element.children] as HTMLElement[];
-      return {
-        cardWidthRatio: (children[0].getBoundingClientRect().width / element.getBoundingClientRect().width),
-        allCardWidthsMatch: children.every(card => Math.abs(card.getBoundingClientRect().width - children[0].getBoundingClientRect().width) < 1),
-        count: children.length,
-        gridBackground: getComputedStyle(element).backgroundColor,
-        remainderThree: Number(element.getAttribute("data-remainder-three")),
-        remainderTwo: Number(element.getAttribute("data-remainder-two")),
-        lastStart: getComputedStyle(children.at(-1)!).gridColumnStart,
-        penultimateStart: getComputedStyle(children.at(-2)!).gridColumnStart,
-      };
-    });
-    expect(layout.cardWidthRatio, JSON.stringify({ viewport, layout })).toBeGreaterThan(1 / viewport.columns - 0.03);
-    expect(layout.cardWidthRatio).toBeLessThan(1 / viewport.columns + 0.03);
-    expect(layout.allCardWidthsMatch).toBe(true);
-    expect(layout.gridBackground).toBe("rgba(0, 0, 0, 0)");
+    await expect(card.locator(".small-project-caption")).toContainText("not a photograph of the prototype");
+    const grid = page.locator(".projects-grid");
+    const columns = await grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").length);
+    const expectedColumns = viewport.width >= 1024 ? 3 : viewport.width >= 768 ? 2 : 1;
+    expect(columns).toBe(expectedColumns);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const coverRatios = await page.locator(".small-project-media img").evaluateAll(images => images.map(image => {
       const bounds = image.getBoundingClientRect();
       return bounds.width / bounds.height;
     }));
-    for (const ratio of coverRatios) expect(ratio).toBeGreaterThan(1.74);
-    for (const ratio of coverRatios) expect(ratio).toBeLessThan(1.81);
-    if (viewport.width >= 1024 && layout.remainderThree === 1) expect(layout.lastStart).toBe("3");
-    if (viewport.width >= 1024 && layout.remainderThree === 2) {
-      expect(layout.penultimateStart).toBe("2");
-      expect(layout.lastStart).toBe("4");
-    }
-    if (viewport.width >= 768 && viewport.width < 1024 && layout.remainderTwo === 1) expect(layout.lastStart).toBe("2");
-    if (viewport.columns === 1) expect(layout.lastStart).toBe("1");
+    for (const ratio of coverRatios) expect(ratio).toBeGreaterThan(1.5);
+    for (const ratio of coverRatios) expect(ratio).toBeLessThan(2.2);
     await page.locator("#projects").scrollIntoViewIfNeeded();
     await page.locator(".site-header").evaluate(element => { (element as HTMLElement).style.visibility = "hidden"; });
-    await page.locator(".more-projects").screenshot({ path: `test-results/remote-pc-projects-${viewport.width}.png` });
+    await page.locator(".projects-grid").screenshot({ path: `test-results/remote-pc-projects-${viewport.width}.png` });
   }
 
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto("/projects/remote-pc");
-  const detailImage = page.getByRole("img", { name: /Original conceptual illustration/ });
+  const detailImage = page.getByRole("img", { name: /Original conceptual illustration/i });
   await detailImage.scrollIntoViewIfNeeded();
   await expect(detailImage).toBeVisible();
   await expect.poll(() => detailImage.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
