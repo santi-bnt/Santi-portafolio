@@ -42,11 +42,11 @@ test("filters show the correct area and can be reset", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(hardware).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".featured-project")).toHaveCount(2);
-  await expect(page.locator(".small-project")).toHaveCount(1);
+  await expect(page.locator(".small-project")).toHaveCount(projects.filter(project => !project.featured && project.categories.includes("Hardware")).length);
   await expect(page.locator("#project-results")).not.toContainText("Internship Radar");
   await page.getByRole("button", { name: /^All/ }).click();
   await expect(page.locator(".featured-project")).toHaveCount(projects.filter(project => project.featured).length);
-  await expect(page.locator(".small-project")).toHaveCount(4);
+  await expect(page.locator(".small-project")).toHaveCount(projects.filter(project => !project.featured).length);
 });
 
 test("TUKI uses the existing featured card, authentic imagery, filters and detail route", async ({ page }) => {
@@ -172,11 +172,16 @@ test("all project routes render evidence, source links and responsive architectu
     await page.setViewportSize({ width, height: 900 });
     for (const project of projects) {
     const response = await page.goto(`/projects/${project.slug}`);
-    expect(response?.status()).toBe(200);
+    expect(response?.status(), `route failed for project ${project.slug}`).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(project.name);
     await expect(page.getByRole("heading", { name: "Current status", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Architecture", exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "View Source", exact: true })).toHaveAttribute("href", project.githubUrl);
+    if (project.githubUrl) {
+      await expect(page.getByRole("link", { name: "View Source", exact: true })).toHaveAttribute("href", project.githubUrl);
+    } else {
+      await expect(page.getByRole("link", { name: "View Source", exact: true })).toHaveCount(0);
+      await expect(page.getByText(/source release is pending/i)).toBeVisible();
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.locator("img").evaluateAll(images => images.forEach(image => { if (image instanceof HTMLImageElement) image.loading = "eager"; }));
     await expect.poll(() => page.locator("img").evaluateAll(images => images.every(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0))).toBe(true);

@@ -12,7 +12,7 @@ export type Project = {
   featured: boolean;
   technologies: string[];
   categories: Category[];
-  githubUrl: string;
+  githubUrl?: string;
   demoUrl?: string;
   websiteUrl?: string;
   images: { src: string; alt: string; caption: string; sourceUrl: string; width?: number; height?: number; kind?: "render" | "photo" | "screenshot" | "diagram" | "illustration" | "reconstruction" }[];
@@ -278,5 +278,46 @@ export const projects: Project[] = [
     technicalWork: [{ title: "Command lifecycle", description: "UART code handles completion/status messages, timeouts, cancellation, and safe text normalization before forwarding commands." }],
     currentStatus: [{ state: "Implemented", description: "ESP32/Firebase and UART communication modules are present. The README identifies a functional educational prototype under development." }, { state: "Planned", description: "More accurate trajectories, improved localization, and full vision-based movement correction are listed as future improvements; no autonomous writing-accuracy claim is made." }],
     sources: [{ label: "Prototype overview and future work", url: file("-MATT-", "README.md") }, { label: "UART command handling", url: file("-MATT-", "ESP32/src/KL25ZSerial.cpp") }],
+  },
+  {
+    slug: "remote-pc",
+    name: "Remote PC",
+    eyebrow: "Secure IoT & embedded systems project",
+    shortDescription: "A staged remote power-control system connecting an ESP32, a protected web API, MQTT/TLS, and a calibrated servo.",
+    description: "Remote PC explores safe remote interaction with a personal computer through an ESP32, authenticated web APIs, Redis-backed command state, MQTT/TLS notifications, and a mechanically isolated servo. The source release is pending a final security and licensing review; the Windows heartbeat agent is optional and has not been installed or validated in production.",
+    goal: "Build a low-cost, auditable control path while distinguishing command delivery, physical actuation, and confirmed Windows availability.",
+    status: "Prototype · final validation pending",
+    featured: false,
+    technologies: ["C++", "Arduino", "ESP32", "PlatformIO", "Next.js", "TypeScript", "Auth.js", "Upstash Redis", "MQTT/TLS", "HMAC"],
+    categories: ["Embedded", "Software", "Hardware"],
+    images: [],
+    highlights: [
+      "Local ESP32 dashboard with Wi-Fi provisioning, Wake-on-LAN diagnostics, and safety-bounded servo calibration.",
+      "Remote command flow uses authenticated HTTPS, Redis as source of truth, and MQTT/TLS as a wake-up notification path.",
+      "Command identifiers, expiration, idempotence, and explicit status distinguish actuation from Windows boot confirmation.",
+    ],
+    built: [
+      "Modular PlatformIO firmware with Arduino C++, TLS communications, persistent configuration, and GPIO13 SG90 control.",
+      "Next.js dashboard/API with Google allowlisting, CSRF and origin checks, HMAC-authenticated device requests, Redis command lifecycle, and MQTT notifications.",
+      "Optional Windows heartbeat-agent source that reports system status only; service installation and production telemetry remain pending authorization and validation.",
+    ],
+    architecture: [
+      { title: "iPhone / Web PWA", detail: "Authenticated dashboard" },
+      { title: "Next.js + Redis", detail: "Authorization · command source of truth" },
+      { title: "MQTT/TLS + HTTPS", detail: "Notification · authenticated fetch" },
+      { title: "ESP32 + SG90", detail: "Bounded local actuation" },
+    ],
+    technicalWork: [
+      { title: "Two-stage command delivery", description: "MQTT is a non-retained notification that prompts an authenticated HTTPS poll; Redis remains authoritative, so transport reconnects do not execute old or duplicate actions." },
+      { title: "Explicit command and device state", description: "The system models pending, received, executing, completed, failed, expired, cancelled, and unknown states instead of treating a delivery acknowledgement as proof that Windows started." },
+      { title: "Physical safety boundaries", description: "Servo timing and calibrated positions are bounded; startup and reconnect do not initiate motion. Full power-state tests remain pending." },
+    ],
+    currentStatus: [
+      { state: "Implemented", description: "The source includes ESP32 firmware, web API/dashboard, MQTT/TLS integration, Redis command coordination, and an optional heartbeat-only Windows agent." },
+      { state: "Tested", description: "In this review, PlatformIO ESP32 build, web typecheck/lint/unit tests/build, and Windows agent build/self-tests passed. Native PlatformIO tests could not run because gcc/g++ are absent on this host." },
+      { state: "Tested", description: "The SG90's manual movements and 500 ms local press were previously confirmed by the owner. A roughly 3 second MQTT response was reported as an observation, not a benchmark." },
+      { state: "In progress", description: "Final security/licensing review, Windows agent authorization/installation, physical S0/S4/S5 validation, mobile-data checks, and power-loss recovery tests remain pending." },
+    ],
+    sources: [],
   },
 ];
