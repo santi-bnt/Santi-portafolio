@@ -83,8 +83,14 @@ test("SkiliAir enclosure and internal hardware images load and enlarge without c
     const card = page.locator('[data-project-card="skiliair"]');
     await expect(card.locator("img")).toHaveAttribute("src", /skiliair-enclosure\.webp/);
     await expect(card.locator(".small-project-media-label")).toHaveText("Enclosure visualization");
+    await expect.poll(() => card.locator("img").evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
     await card.locator(".small-project-heading a").click();
     await expect(page).toHaveURL(/\/projects\/skiliair$/);
+    const headerImage = page.locator(".project-header-image");
+    await expect(headerImage).toBeVisible();
+    await expect(headerImage.locator("img")).toHaveAttribute("src", /skiliair-enclosure\.webp/);
+    await expect(headerImage.locator("figcaption")).toHaveText("Enclosure visualization");
+    await page.screenshot({ path: `test-results/skiliair-header-${width}.png` });
     const media = page.locator(".detail-image");
     await expect(media).toHaveCount(2);
     await expect(media.nth(0).locator("figcaption")).toContainText("Enclosure Design");
