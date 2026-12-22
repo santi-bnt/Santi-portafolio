@@ -105,3 +105,8 @@ belongs to the interface source and is not a physical robot photograph.
 Local capture helpers, original reference photos, and intermediate artwork stay
 outside tracked source. No stock photographs or unrelated project images are
 used.
+
+### satzivo
+
+- `satzivo-dashboard-redacted.webp`: user-provided production dashboard screenshot. The greeting name and account-specific progress values are obscured; the Goethe A2 preparation UI, navigation, statistics, and progress interface remain visible. Converted to WebP.
+- `satzivo-system.svg`: architecture illustration remains in the project detail gallery with its original README attribution and caveat.

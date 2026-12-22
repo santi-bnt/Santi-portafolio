@@ -43,7 +43,7 @@ test("C.U.T.Y. cover uses the assembled robot photo and detail retains repositor
   const cover = card.locator(".small-project-media img");
   await cover.scrollIntoViewIfNeeded();
   await expect(cover).toHaveAttribute("src", /cuty-real/);
-  await expect(card.locator(".small-project-caption")).toContainText("repository");
+  await expect(card.locator(".small-project-media-label")).toHaveText("Prototype photo");
   await expect.poll(() => cover.evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
   await page.screenshot({ path: "test-results/cuty-robot-cover.png" });
   await page.goto("/projects/cuty");
