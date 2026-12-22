@@ -1,6 +1,39 @@
 import { expect, test } from "@playwright/test";
 import { projects } from "../data/projects";
 
+test("DC motor detail links the original Drive and local recordings", async ({ page }) => {
+  await page.goto("/projects/dc-motor-control");
+  await expect(page.getByRole("heading", { name: "Video Demonstrations" })).toBeVisible();
+  const video = page.locator(".project-video-card");
+  await expect(video).toHaveCount(2);
+  await expect(video.nth(0)).toContainText("DC Motor Control with Meta Quest");
+  await expect(video.nth(0).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing");
+  await expect(video.nth(1).locator("a")).toHaveAttribute("href", "/videos/dc-motor.mp4");
+  await expect(video.nth(1)).toContainText("59 s");
+  const thumbnail = video.nth(1).locator("img");
+  await expect(thumbnail).toHaveAttribute("src", /dc-motor-video/);
+  const thumbnailResponse = await page.request.get(new URL((await thumbnail.getAttribute("src"))!, page.url()).toString());
+  expect(thumbnailResponse.status()).toBe(200);
+  await thumbnail.scrollIntoViewIfNeeded();
+  await expect.poll(() => thumbnail.evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true);
+});
+
+test("Tic-Cat-Toe detail shows both real team video demonstrations", async ({ page }) => {
+  await page.goto("/projects/tic-cat-toe");
+  await expect(page.getByRole("heading", { name: "Video Demonstrations" })).toBeVisible();
+  await expect(page.locator("#built").locator("..")).toContainText("Team project");
+  const videos = page.locator(".project-video-card");
+  await expect(videos).toHaveCount(2);
+  await expect(videos.nth(0)).toContainText("prueba 1");
+  await expect(videos.nth(0).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/1nqwA9axBqRkADD1vAZuHD0s31LBe4D8G/view?usp=sharing");
+  await expect(videos.nth(1)).toContainText("Video funcionando");
+  await expect(videos.nth(1).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/1JBA71WN50Dz40CQce6cUPVEovs9jez5n/view?usp=sharing");
+  for (const image of await videos.locator("img").all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
+  }
+});
+
 for (const width of [375, 768, 1440]) {
   for (const colorScheme of ["light", "dark"] as const) {
     test(`${width}px / ${colorScheme}: responsive content, images and no browser errors`, async ({ page }) => {
@@ -204,6 +237,7 @@ test("Remote PC concept art is labeled and project grid centers partial rows at 
   for (const viewport of [
     { width: 1440, height: 1100, columns: 3 },
     { width: 900, height: 1100, columns: 2 },
+    { width: 768, height: 1100, columns: 2 },
     { width: 375, height: 1100, columns: 1 },
   ]) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -219,7 +253,9 @@ test("Remote PC concept art is labeled and project grid centers partial rows at 
       const children = [...element.children] as HTMLElement[];
       return {
         cardWidthRatio: (children[0].getBoundingClientRect().width / element.getBoundingClientRect().width),
+        allCardWidthsMatch: children.every(card => Math.abs(card.getBoundingClientRect().width - children[0].getBoundingClientRect().width) < 1),
         count: children.length,
+        gridBackground: getComputedStyle(element).backgroundColor,
         remainderThree: Number(element.getAttribute("data-remainder-three")),
         remainderTwo: Number(element.getAttribute("data-remainder-two")),
         lastStart: getComputedStyle(children.at(-1)!).gridColumnStart,
@@ -228,6 +264,14 @@ test("Remote PC concept art is labeled and project grid centers partial rows at 
     });
     expect(layout.cardWidthRatio, JSON.stringify({ viewport, layout })).toBeGreaterThan(1 / viewport.columns - 0.03);
     expect(layout.cardWidthRatio).toBeLessThan(1 / viewport.columns + 0.03);
+    expect(layout.allCardWidthsMatch).toBe(true);
+    expect(layout.gridBackground).toBe("rgba(0, 0, 0, 0)");
+    const coverRatios = await page.locator(".small-project-media img").evaluateAll(images => images.map(image => {
+      const bounds = image.getBoundingClientRect();
+      return bounds.width / bounds.height;
+    }));
+    for (const ratio of coverRatios) expect(ratio).toBeGreaterThan(1.74);
+    for (const ratio of coverRatios) expect(ratio).toBeLessThan(1.81);
     if (viewport.width >= 1024 && layout.remainderThree === 1) expect(layout.lastStart).toBe("3");
     if (viewport.width >= 1024 && layout.remainderThree === 2) {
       expect(layout.penultimateStart).toBe("2");
@@ -242,7 +286,7 @@ test("Remote PC concept art is labeled and project grid centers partial rows at 
 
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto("/projects/remote-pc");
-  const detailImage = page.getByRole("img", { name: /Conceptual technical illustration/ });
+  const detailImage = page.getByRole("img", { name: /Original conceptual illustration/ });
   await detailImage.scrollIntoViewIfNeeded();
   await expect(detailImage).toBeVisible();
   await expect.poll(() => detailImage.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
