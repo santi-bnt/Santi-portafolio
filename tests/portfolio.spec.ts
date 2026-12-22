@@ -1,6 +1,22 @@
 import { expect, test } from "@playwright/test";
 import { projects } from "../data/projects";
 
+test("DC motor detail links the original recording and its real thumbnail", async ({ page }) => {
+  await page.goto("/projects/dc-motor-control");
+  await expect(page.getByRole("heading", { name: "Video Demonstrations" })).toBeVisible();
+  const video = page.locator(".project-video-card");
+  await expect(video).toHaveCount(1);
+  await expect(video).toContainText("DC Motor Control with Meta Quest");
+  await expect(video).toContainText("59 s");
+  await expect(video.locator("a")).toHaveAttribute("href", "/videos/dc-motor.mp4");
+  const thumbnail = video.locator("img");
+  await expect(thumbnail).toHaveAttribute("src", /dc-motor-video/);
+  const thumbnailResponse = await page.request.get(new URL((await thumbnail.getAttribute("src"))!, page.url()).toString());
+  expect(thumbnailResponse.status()).toBe(200);
+  await thumbnail.scrollIntoViewIfNeeded();
+  await expect.poll(() => thumbnail.evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true);
+});
+
 for (const width of [375, 768, 1440]) {
   for (const colorScheme of ["light", "dark"] as const) {
     test(`${width}px / ${colorScheme}: responsive content, images and no browser errors`, async ({ page }) => {
