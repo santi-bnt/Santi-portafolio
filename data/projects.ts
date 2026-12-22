@@ -291,7 +291,7 @@ export const projects: Project[] = [
     technologies: ["C++", "Arduino", "ESP32", "PlatformIO", "Next.js", "TypeScript", "Auth.js", "Upstash Redis", "MQTT/TLS", "HMAC"],
     categories: ["Embedded", "Software", "Hardware"],
     githubUrl: "https://github.com/santi-bnt/remote-pc-open",
-    images: [],
+    images: [{ src: "/images/remote-pc-system-illustration.png", alt: "Conceptual technical illustration of a smartphone sending a secure Remote PC command through MQTT/TLS and HTTPS/HMAC to Redis and an ESP32, whose SG90 servo is positioned at a laptop power button", caption: "Concept illustration of the documented architecture; not a photograph of the prototype or evidence of physical validation.", sourceUrl: "https://github.com/santi-bnt/remote-pc-open/blob/main/docs/ARCHITECTURE.md", width: 1536, height: 1024, kind: "illustration" }],
     highlights: [
       "Local ESP32 dashboard with Wi-Fi provisioning, Wake-on-LAN diagnostics, and safety-bounded servo calibration.",
       "Remote command flow uses authenticated HTTPS, Redis as source of truth, and MQTT/TLS as a wake-up notification path.",

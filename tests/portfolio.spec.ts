@@ -195,6 +195,62 @@ test("all project routes render evidence, source links and responsive architectu
   expect(errors).toEqual([]);
 });
 
+test("Remote PC concept art is labeled and project grid centers partial rows at each breakpoint", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const remotePc = projects.find(project => project.slug === "remote-pc");
+  expect(remotePc?.images[0]?.kind).toBe("illustration");
+  expect(remotePc?.images[0]?.caption).toMatch(/concept illustration.*not a photograph.*physical validation/i);
+
+  for (const viewport of [
+    { width: 1440, height: 1100, columns: 3 },
+    { width: 900, height: 1100, columns: 2 },
+    { width: 375, height: 1100, columns: 1 },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto("/");
+    const card = page.locator(".small-project").filter({ has: page.getByRole("heading", { name: "Remote PC" }) });
+    await card.scrollIntoViewIfNeeded();
+    const conceptImage = card.locator("img");
+    await expect(conceptImage).toBeVisible();
+    await expect.poll(() => conceptImage.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect(card.locator("figcaption")).toContainText("not a photograph of the prototype");
+    const grid = page.locator(".more-grid");
+    const layout = await grid.evaluate(element => {
+      const children = [...element.children] as HTMLElement[];
+      return {
+        cardWidthRatio: (children[0].getBoundingClientRect().width / element.getBoundingClientRect().width),
+        count: children.length,
+        remainderThree: Number(element.getAttribute("data-remainder-three")),
+        remainderTwo: Number(element.getAttribute("data-remainder-two")),
+        lastStart: getComputedStyle(children.at(-1)!).gridColumnStart,
+        penultimateStart: getComputedStyle(children.at(-2)!).gridColumnStart,
+      };
+    });
+    expect(layout.cardWidthRatio, JSON.stringify({ viewport, layout })).toBeGreaterThan(1 / viewport.columns - 0.03);
+    expect(layout.cardWidthRatio).toBeLessThan(1 / viewport.columns + 0.03);
+    if (viewport.width >= 1024 && layout.remainderThree === 1) expect(layout.lastStart).toBe("3");
+    if (viewport.width >= 1024 && layout.remainderThree === 2) {
+      expect(layout.penultimateStart).toBe("2");
+      expect(layout.lastStart).toBe("4");
+    }
+    if (viewport.width >= 768 && viewport.width < 1024 && layout.remainderTwo === 1) expect(layout.lastStart).toBe("2");
+    if (viewport.columns === 1) expect(layout.lastStart).toBe("1");
+    await page.locator("#projects").scrollIntoViewIfNeeded();
+    await page.locator(".site-header").evaluate(element => { (element as HTMLElement).style.visibility = "hidden"; });
+    await page.locator(".more-projects").screenshot({ path: `test-results/remote-pc-projects-${viewport.width}.png` });
+  }
+
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto("/projects/remote-pc");
+  const detailImage = page.getByRole("img", { name: /Conceptual technical illustration/ });
+  await detailImage.scrollIntoViewIfNeeded();
+  await expect(detailImage).toBeVisible();
+  await expect.poll(() => detailImage.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByText(/not a photograph of the prototype or evidence of physical validation/i)).toBeVisible();
+  await page.locator(".site-header").evaluate(element => { (element as HTMLElement).style.visibility = "hidden"; });
+  await page.locator(".detail-image").screenshot({ path: "test-results/remote-pc-detail-1440.png" });
+});
+
 test("keyboard users can skip the navigation", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
