@@ -16,7 +16,7 @@ export type Project = {
   demoUrl?: string;
   websiteUrl?: string;
   images: { src: string; alt: string; caption: string; sourceUrl: string; width?: number; height?: number; kind?: "render" | "photo" | "screenshot" | "diagram" | "illustration" | "reconstruction" }[];
-  videos?: { title: string; description: string; url: string; thumbnail: string; alt: string; sourceUrl: string; width: number; height: number }[];
+  videos?: { title: string; description: string; url: string; thumbnail: string; alt: string; sourceUrl: string; width: number; height: number; localVideo?: string }[];
   highlights: string[];
   built: string[];
   architecture: ArchitectureNode[];
@@ -194,10 +194,7 @@ export const projects: Project[] = [
     categories: ["Embedded", "Hardware", "Robotics"],
     githubUrl: `${repo("Analysis-of-Control-Systems")}/tree/main/Project`,
     images: [{ src: "/images/webxr-motor-interaction.svg", alt: "Reconstructed WebXR motor-control view with a draggable target ball on a minus 180 to plus 180 degree rail, unavailable telemetry fields, Stop Motor and Reset buttons, and a controller ray", caption: "Reconstructed WebXR interaction based on the documented scene. Not a headset screenshot; telemetry is intentionally unavailable.", sourceUrl: file("Analysis-of-Control-Systems", "Project/quest3/src/escena.ts"), width: 1500, height: 1000, kind: "reconstruction" }],
-    videos: [
-      { title: "DC Motor Control with Meta Quest", description: "Original project recording · Google Drive.", url: "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing", thumbnail: "/images/dc-motor-video.jpg", alt: "Frame from the DC motor control recording, showing the motor and interface", sourceUrl: "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing", width: 960, height: 270 },
-      { title: "DC Motor Control — local recording", description: "59 s · Original MP4 hosted with the portfolio.", url: "/videos/dc-motor.mp4", thumbnail: "/images/dc-motor-video.jpg", alt: "Frame extracted from the original DC motor control recording, showing the motor and control interface", sourceUrl: "/videos/dc-motor.mp4", width: 960, height: 270 },
-    ],
+    videos: [{ title: "DC Motor Control with Meta Quest", description: "59 s · Original MP4 hosted with the portfolio.", url: "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing", thumbnail: "/images/dc-motor-video.jpg", alt: "Frame from the DC motor control recording, showing the motor and interface", sourceUrl: "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing", width: 960, height: 270, localVideo: "/videos/dc-motor.mp4" }],
     highlights: ["10 ms FreeRTOS control task with incremental-encoder feedback.", "BTS7960 PWM actuation and selectable P/PI/PID control.", "Remote setpoints, MQTT telemetry, and a WebXR client."],
     built: ["A periodic ESP32 control task with interrupt-based encoder counting and PWM output.", "Selectable P/PI/PID code, conditional integral anti-windup, and bounded output.", "Communication separated from control, with stop behavior on disconnect or expired commands."],
     architecture: [{ title: "Dashboard / WebXR", detail: "Setpoints · REST / WebSockets" }, { title: "API → MQTT → ESP32", detail: "Commands and telemetry" }, { title: "10 ms control loop", detail: "Encoder → controller → BTS7960" }],

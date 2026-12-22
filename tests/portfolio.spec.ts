@@ -1,21 +1,18 @@
 import { expect, test } from "@playwright/test";
 import { projects } from "../data/projects";
 
-test("DC motor detail links the original Drive and local recordings", async ({ page }) => {
+test("DC motor detail plays its local recording and links the Drive alternative", async ({ page }) => {
   await page.goto("/projects/dc-motor-control");
   await expect(page.getByRole("heading", { name: "Video Demonstrations" })).toBeVisible();
   const video = page.locator(".project-video-card");
-  await expect(video).toHaveCount(2);
-  await expect(video.nth(0)).toContainText("DC Motor Control with Meta Quest");
-  await expect(video.nth(0).locator("a")).toHaveAttribute("href", "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing");
-  await expect(video.nth(1).locator("a")).toHaveAttribute("href", "/videos/dc-motor.mp4");
-  await expect(video.nth(1)).toContainText("59 s");
-  const thumbnail = video.nth(1).locator("img");
-  await expect(thumbnail).toHaveAttribute("src", /dc-motor-video/);
-  const thumbnailResponse = await page.request.get(new URL((await thumbnail.getAttribute("src"))!, page.url()).toString());
-  expect(thumbnailResponse.status()).toBe(200);
-  await thumbnail.scrollIntoViewIfNeeded();
-  await expect.poll(() => thumbnail.evaluate(image => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)).toBe(true);
+  await expect(video).toHaveCount(1);
+  await expect(video).toContainText("DC Motor Control with Meta Quest");
+  await expect(video.locator("video")).toHaveAttribute("preload", "none");
+  await expect(video.locator("video source")).toHaveAttribute("src", "/videos/dc-motor.mp4");
+  await expect(video.locator("video")).toHaveAttribute("poster", "/images/dc-motor-video.jpg");
+  await expect(video.getByRole("link", { name: /Google Drive alternative/ })).toHaveAttribute("href", "https://drive.google.com/file/d/12N1Gltyewns34_CadHbi_T2PODK1XmWu/view?usp=sharing");
+  expect(await page.locator("#overview").evaluate(element => element.parentElement?.nextElementSibling?.getAttribute("aria-labelledby"))).toBe("demonstrations");
+  await expect(video.locator(".eyebrow")).toHaveCount(0);
 });
 
 test("Tic-Cat-Toe detail shows both real team video demonstrations", async ({ page }) => {
@@ -34,6 +31,26 @@ test("Tic-Cat-Toe detail shows both real team video demonstrations", async ({ pa
   }
 });
 
+test("Video demonstrations fit mobile and desktop project pages", async ({ page }) => {
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const slug of ["dc-motor-control", "tic-cat-toe"]) {
+      await page.goto(`/projects/${slug}`);
+      const section = page.locator("#demonstrations");
+      await section.scrollIntoViewIfNeeded();
+      await expect(section).toBeVisible();
+      expect(await page.locator("#overview").evaluate(element => element.parentElement?.nextElementSibling?.getAttribute("aria-labelledby"))).toBe("demonstrations");
+      await expect(page.locator(".project-video-copy .eyebrow")).toHaveCount(0);
+      expect(await page.locator("main").innerText()).not.toMatch(/Ã|Â|â(?:†|–|€)/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const cards = await page.locator(".project-video-card").evaluateAll(elements => elements.map(element => element.getBoundingClientRect().width));
+      expect(cards.length).toBe(slug === "dc-motor-control" ? 1 : 2);
+      expect(cards.every(cardWidth => cardWidth > 0 && cardWidth <= width)).toBe(true);
+      await page.locator(".project-video-grid").screenshot({ path: `test-results/video-demos-${slug}-${width}.png` });
+    }
+  }
+});
+
 for (const width of [375, 768, 1440]) {
   for (const colorScheme of ["light", "dark"] as const) {
     test(`${width}px / ${colorScheme}: responsive content, images and no browser errors`, async ({ page }) => {
@@ -46,7 +63,7 @@ for (const width of [375, 768, 1440]) {
       expect(response?.status()).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Santiago");
       await expect(page.getByRole("navigation")).toBeVisible();
-      await expect(page.locator(".featured-project")).toHaveCount(projects.filter(project => project.featured).length);
+      await expect(page.locator(".small-project")).toHaveCount(projects.length);
       for (const img of await page.locator("img").all()) {
         await img.scrollIntoViewIfNeeded();
         await expect.poll(() => img.evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
@@ -89,12 +106,12 @@ test("TUKI uses the existing featured card, authentic imagery, filters and detai
   for (const width of [375, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/");
-    const card = page.locator(".featured-project").filter({ has: page.getByRole("heading", { name: "TUKI", exact: true }) });
+    const card = page.locator(".small-project").filter({ has: page.getByRole("heading", { name: "TUKI", exact: true }) });
     await card.scrollIntoViewIfNeeded();
-    await expect(card.getByRole("link", { name: "View Source" })).toHaveAttribute("href", "https://github.com/santi-bnt/T.U.K.I.");
-    await expect(card.getByRole("link", { name: "Live Demo" })).toHaveAttribute("href", "https://tuki-arm.vercel.app/");
+    await expect(card.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/santi-bnt/T.U.K.I.");
+    await expect(card.getByRole("link", { name: "Website" })).toHaveAttribute("href", "https://tuki-arm.vercel.app/");
     await expect.poll(() => card.locator("img").evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
-    await expect(card.locator("figcaption")).toContainText("V2N + V4 R1");
+    await expect(card.locator(".small-project-caption")).toContainText("V2N + V4 R1");
     await expect(card).not.toContainText(/PID|closed.loop|angular feedback|physical validation|experimental|pending/i);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await card.screenshot({ path: `test-results/tuki-card-${width}.png` });
@@ -103,9 +120,10 @@ test("TUKI uses the existing featured card, authentic imagery, filters and detai
       await expect(card).toBeVisible();
     }
     await page.getByRole("button", { name: "Software", exact: true }).click();
-    await expect(card).toHaveCount(0);
+    await expect(card).toHaveCount(1);
+      await expect(card).not.toBeVisible();
     await page.getByRole("button", { name: /^All/ }).click();
-    await card.getByRole("link", { name: "Explore project" }).click();
+    await card.getByRole("link", { name: "Project details" }).click();
     await expect(page).toHaveURL(/\/projects\/tuki$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("TUKI.");
     await expect(page.getByRole("link", { name: "Live Demo" })).toHaveAttribute("href", "https://tuki-arm.vercel.app/");
@@ -131,8 +149,8 @@ test("satzivo stays linked to its live app and verified project detail", async (
     await page.getByRole("button", { name: "Software", exact: true }).click();
     const card = page.locator(".small-project").filter({ has: page.getByRole("heading", { name: "satzivo", exact: true }) });
     await expect(card).toBeVisible();
-    await expect(card.getByRole("link", { name: "Visit Website" })).toHaveAttribute("href", "https://satzivo.vercel.app");
-    await expect(card.getByRole("link", { name: "View Source" })).toHaveAttribute("href", "https://github.com/santi-bnt/satzivo");
+    await expect(card.getByRole("link", { name: "Website" })).toHaveAttribute("href", "https://satzivo.vercel.app");
+    await expect(card.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/santi-bnt/satzivo");
     await card.scrollIntoViewIfNeeded();
     await expect.poll(() => card.locator("img").evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
     await page.screenshot({ path: `test-results/satzivo-card-${width}.png` });
@@ -149,7 +167,7 @@ test("C.U.T.Y. presents team scope, current implementation, authentic media and 
   for (const width of [375, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/");
-    const card = page.locator(".featured-project").filter({ hasText: "Companion Unit That Yaps" });
+    const card = page.locator(".small-project").filter({ hasText: "Companion Unit That Yaps" });
     await expect(card).toBeVisible();
     await expect(card.getByRole("link", { name: "Visit Website" })).toHaveAttribute("href", "https://cuty.mx");
     await expect(card.getByRole("link", { name: "View Source" })).toHaveAttribute("href", "https://github.com/santi-bnt/C.U.T.Y");
@@ -157,7 +175,7 @@ test("C.U.T.Y. presents team scope, current implementation, authentic media and 
     await card.scrollIntoViewIfNeeded();
     await expect.poll(() => card.locator("img").first().evaluate(element => element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0)).toBe(true);
     await expect(card).not.toContainText("Future UART");
-    await card.getByRole("link", { name: "Explore project" }).click();
+    await card.getByRole("link", { name: "Project details" }).click();
     await expect(page).toHaveURL(/\/projects\/cuty$/);
     await expect(page.getByRole("heading", { name: "C.U.T.Y", exact: false })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Team implementation" })).toBeVisible();
@@ -247,8 +265,8 @@ test("Remote PC concept art is labeled and project grid centers partial rows at 
     const conceptImage = card.locator("img");
     await expect(conceptImage).toBeVisible();
     await expect.poll(() => conceptImage.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-    await expect(card.locator("figcaption")).toContainText("not a photograph of the prototype");
-    const grid = page.locator(".more-grid");
+    await expect(card.locator(".small-project-caption")).toContainText("not a photograph of the prototype");
+    const grid = page.locator(".projects-grid");
     const layout = await grid.evaluate(element => {
       const children = [...element.children] as HTMLElement[];
       return {
