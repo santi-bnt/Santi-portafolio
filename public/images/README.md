@@ -105,3 +105,8 @@ belongs to the interface source and is not a physical robot photograph.
 Local capture helpers, original reference photos, and intermediate artwork stay
 outside tracked source. No stock photographs or unrelated project images are
 used.
+
+### satzivo
+
+- `satzivo-ui-screenshot-crop.webp`: cropped, authentic capture of the public production sign-in screen, with no authenticated account or learner progress shown. Captured from [satzivo.vercel.app](https://satzivo.vercel.app) on 22 December 2026 and converted to WebP.
+- `satzivo-system.svg`: architecture illustration remains in the project detail gallery with its original README attribution and caveat.
