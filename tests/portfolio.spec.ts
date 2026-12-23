@@ -1,6 +1,12 @@
 ﻿import { expect, test } from "@playwright/test";
 import { projects } from "../data/projects";
 
+test("hero discipline separators render as middle dots", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".hero .eyebrow")).toContainText("Robotics · Embedded · Software");
+  await expect(page.locator(".hero-meta-line")).toContainText("· Expected graduation:");
+});
+
 test("DC motor detail uses one local player with a Drive alternative after Overview", async ({ page }) => {
   await page.goto("/projects/dc-motor-control");
   await expect(page.getByRole("heading", { name: "Video Demonstrations" })).toBeVisible();
