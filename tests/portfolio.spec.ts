@@ -185,7 +185,8 @@ test("satzivo stays linked to its live app and verified project detail", async (
     await expect(page).toHaveURL(/\/projects\/satzivo$/);
     await expect(page.locator("h1")).toContainText("satzivo");
     await expect(page.locator("main")).toContainText("user-scoped database policies");
-    await expect(page.locator(".detail-image img").nth(1)).toHaveAttribute("src", /satzivo-system/);
+    await expect(page.locator(".detail-image img")).toHaveCount(1);
+    await expect(page.locator(".detail-image img").first()).toHaveAttribute("src", /satzivo-dashboard-redacted/);
     await expect(page.locator(".project-video-copy strong", { hasText: "Goethe A2 Exam Practice Walkthrough" })).toBeVisible();
     await expect(page.locator(".project-video-player source")).toHaveAttribute("src", "/videos/satzivo-demo.mp4");
     await expect(page.locator(".project-video-alternative")).toHaveAttribute("href", "https://drive.google.com/file/d/1AOjbEf_U9s-lnWiXif5zwVtcDVHIORFz/view?usp=sharing");
