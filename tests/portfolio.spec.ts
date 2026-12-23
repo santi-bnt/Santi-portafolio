@@ -7,6 +7,17 @@ test("hero discipline separators render as middle dots", async ({ page }) => {
   await expect(page.locator(".hero-meta-line")).toContainText("· Expected graduation:");
 });
 
+test("startup intro plays again after refreshing the homepage", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const intro = page.locator(".startup-intro");
+  await expect(intro).toHaveAttribute("data-state", "playing");
+  await expect(intro).toBeVisible();
+  await page.reload();
+  await expect(intro).toHaveAttribute("data-state", "playing");
+  await expect(intro).toBeVisible();
+});
+
 test("DC motor detail uses one local player with a Drive alternative after Overview", async ({ page }) => {
   await page.goto("/projects/dc-motor-control");
   await expect(page.getByRole("heading", { name: "Video Demonstrations" })).toBeVisible();

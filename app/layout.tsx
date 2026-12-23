@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/navbar";
 import { MotionController } from "@/components/motion-controller";
+import { StartupIntro } from "@/components/startup-intro";
 import { Footer } from "@/components/profile-sections";
 import "./globals.css";
 
@@ -19,5 +20,5 @@ export const metadata: Metadata = {
 const themeScript = `(function(){try{var t=localStorage.getItem('portfolio-theme');document.documentElement.dataset.theme=['light','dark'].includes(t)?t:'system'}catch(e){}})()`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }}/></head><body id="top"><a href="#main-content" className="skip-link">Skip to content</a><MotionController/><Navbar/>{children}<Footer/></body></html>;
+  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }}/></head><body id="top"><a href="#main-content" className="skip-link">Skip to content</a><MotionController/><StartupIntro/><Navbar/>{children}<Footer/></body></html>;
 }
