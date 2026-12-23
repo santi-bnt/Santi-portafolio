@@ -16,7 +16,7 @@ export type Project = {
   githubUrl?: string;
   demoUrl?: string;
   websiteUrl?: string;
-  images: { src: string; alt: string; caption: string; sourceUrl: string; cardLabel?: string; width?: number; height?: number; kind?: "render" | "photo" | "screenshot" | "diagram" | "illustration" | "reconstruction" }[];
+  images: { src: string; alt: string; caption: string; sourceUrl?: string; cardLabel?: string; width?: number; height?: number; kind?: "render" | "photo" | "screenshot" | "diagram" | "illustration" | "reconstruction" }[];
   videos?: { title: string; description: string; url: string; thumbnail: string; alt: string; sourceUrl: string; width: number; height: number; localVideo?: string }[];
   highlights: string[];
   built: string[];
@@ -221,9 +221,10 @@ export const projects: Project[] = [
     githubUrl: repo("satzivo"),
     websiteUrl: "https://satzivo.vercel.app",
     images: [
-      { src: "/images/satzivo-dashboard-redacted.webp", alt: "satzivo Goethe A2 dashboard with navigation, preparation cards, statistics, and study progress; personal name and account counts redacted", caption: "UI screenshot · personal details redacted.", sourceUrl: "https://satzivo.vercel.app", width: 2529, height: 1422, kind: "screenshot" },
+      { src: "/images/satzivo-dashboard-redacted.webp", alt: "satzivo dashboard in English showing a demo learner account, Goethe A2 preparation navigation, practice statistics, and study progress", caption: "UI screenshot · demo account.", sourceUrl: "https://satzivo.vercel.app", width: 2539, height: 1413, kind: "screenshot" },
       { src: "/images/satzivo-system.svg", alt: "satzivo architecture illustration linking German practice in Spanish and English to a React interface, an Express API, and Supabase Auth with PostgreSQL row-level security", caption: "Architecture illustration.", sourceUrl: file("satzivo", "README.md"), width: 1500, height: 1000, kind: "illustration" },
     ],
+    videos: [{ title: "Goethe A2 Exam Practice Walkthrough", description: "26 s · English walkthrough of Goethe A2 practice, with Practice Mode, timed Exam Mode, and an interactive grammar exercise.", url: "https://drive.google.com/file/d/1AOjbEf_U9s-lnWiXif5zwVtcDVHIORFz/view?usp=sharing", thumbnail: "/images/satzivo-exam-demo-poster.webp", alt: "satzivo Goethe A2 practice exercise with Practice Mode, timed Exam Mode, and an interactive grammar question", sourceUrl: "https://drive.google.com/file/d/1AOjbEf_U9s-lnWiXif5zwVtcDVHIORFz/view?usp=sharing", width: 2544, height: 1418, localVideo: "/videos/satzivo-demo.mp4" }],
     highlights: ["Authenticated study progress with Supabase Auth and PostgreSQL RLS.", "Exam practice, spaced repetition, and Spanish/English support.", "301-entry local dictionary with an attributed external fallback."],
     built: ["React/TypeScript learning flows for lessons, practice, exam simulations, writing, speaking, flashcards, and study statistics.", "Express APIs with verified user access tokens, cloud session persistence, and user-scoped PostgreSQL policies.", "Adapted SM-2 review scheduling and a curated dictionary with contextual examples and cached Wiktionary fallback.", "Spanish/English interfaces and feedback, plus optional server-configured AI writing feedback and transcription."],
     architecture: [{ title: "React / TypeScript", detail: "Practice · exams · flashcards · ES / EN" }, { title: "Node.js / Express", detail: "Verified tokens · study API · feedback" }, { title: "Supabase", detail: "Auth · PostgreSQL RLS · private storage" }],
@@ -282,6 +283,7 @@ export const projects: Project[] = [
     images: [
       { src: "/images/matt-system-illustration.svg", alt: "Illustration of MATT writing an unfinished M in the center of a whiteboard. Blue brackets and points mark earlier HELLO and ABC lettering and a diagram; the camera observer scans the active letter and sends a conceptual target command.", caption: "Concept illustration · vision flow.", sourceUrl: file("-MATT-", "README.md"), width: 1500, height: 1000, kind: "illustration" },
       { src: "/images/matt-interface.png", alt: "MATT Robot Writer web control interface with writing commands, a command queue, and board controls; no Firebase or robot connection", caption: "UI screenshot · static interface.", sourceUrl: file("-MATT-", "HTTML/index.html"), width: 1440, height: 1000, kind: "screenshot" },
+      { src: "/images/matt-assembled-robot.webp", alt: "Assembled MATT writing robot with its white marker carriage, blue linkage, keypad, and black enclosure", caption: "Assembled Robot", width: 1495, height: 877, kind: "photo" },
     ],
     highlights: ["Firebase command handling on ESP32.", "UART acknowledgments, status messages, and cancellation handling."],
     built: ["ESP32 modules for connectivity, Firebase commands, robot actions, and display status.", "UART command formatting and reply parsing for the KL25Z interface."],

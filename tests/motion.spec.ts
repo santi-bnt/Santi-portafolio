@@ -155,9 +155,18 @@ test("illustrated MATT and FPGA covers preserve their reference material", async
       await page.screenshot({ path: `test-results/${asset}-${width}.png` });
     }
   }
-  for (const slug of ["matt", "fpga-digital-design"]) {
+  for (const [slug, imageCount] of [["matt", 3], ["fpga-digital-design", 2]] as const) {
     await page.goto(`/projects/${slug}`);
-    await expect(page.locator(".detail-image")).toHaveCount(2);
+    await expect(page.locator(".detail-image")).toHaveCount(imageCount);
     await expect(page.locator(".detail-image").first().locator("figcaption")).toContainText(/illustrat|reconstruct/i);
+    if (slug === "matt") {
+      const assembledRobot = page.locator('.detail-image:has(img[src*="matt-assembled-robot"])');
+      await expect(assembledRobot.locator("figcaption")).toContainText("Assembled Robot");
+      await expect(assembledRobot.locator("img")).toHaveAttribute("alt", /Assembled MATT writing robot/);
+      const assembledAsset = await page.request.get("/images/matt-assembled-robot.webp");
+      expect(assembledAsset.ok()).toBe(true);
+      expect(assembledAsset.headers()["content-type"]).toContain("image/webp");
+      await expect(page.getByRole("heading", { name: "Video Demonstrations" })).toHaveCount(0);
+    }
   }
 });
